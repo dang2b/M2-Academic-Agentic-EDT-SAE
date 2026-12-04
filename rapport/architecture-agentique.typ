@@ -146,6 +146,51 @@ La validation se place avant l'écriture du code, pour corriger l'approche quand
 - *Plan validé d'abord* : réduit-il les corrections après coup et le taux de retouche ?
 - *Sessions liées* : que coûte une tâche confiée à une session à part, qui repart avec un contexte neuf ?
 
+= Simon : Google Antigravity
+
+== Composants
+
+#table(
+  columns: (auto, 1fr, auto),
+  [Composant], [Configuration], [Utilisé ?],
+  [Agent principal], [Google Antigravity (application de bureau Antigravity + agent intégré dans l'IDE), sous Ubuntu 26.04 LTS], [oui],
+  [Modèle], [Gemini 4 (Carbon, Hydrogen ou Neon selon la tâche). Architecture native en deux phases : un modèle de planification produit le plan en lecture seule (mode Plan), puis passe la main à un modèle d'exécution plus rapide et moins coûteux.], [oui],
+  [Autonomie], [Profil `request-review` (`autoExecutionPolicy` désactivé, sans sandbox terminal) : l'agent modifie les fichiers de l'espace de travail mais demande confirmation avant les commandes shell hors liste blanche (`ls`, `git config`, `head`). Commit sur demande, aucun push sans confirmation explicite.], [oui],
+  [Contexte projet], [`AGENTS.md` (commun, chargé automatiquement comme règle de l'espace de travail)], [oui],
+  [Contexte personnel], [Fichier global `~/.gemini/GEMINI.md` présent mais vide], [non],
+  [Outils web], [Recherche web intégrée (`search_web`) et sous-agent `browser` (webview intégré, exécution JS navigateur désactivée par défaut). `gh` et `typst` ne sont pas installés sur ce poste.], [oui],
+  [Serveurs MCP], [Aucun serveur déclaré (`mcp_config.json` vide)], [—],
+  [Plugins et skills], [Aucun plugin externe installé ; 13 skills intégrées à Antigravity (`antigravity-guide`, `generative_ui`, `run-workflow`, `automation`…), aucune skill propre au projet], [non],
+  [Sous-agents], [Intégrés à Antigravity : `research` (lecture seule), `browser`, `image-generator`, `self`, ainsi que le mode multi-agents `/swarm`], [non],
+  [Hooks], [Aucun, ni personnel ni propre au projet], [non],
+  [Mémoire persistante], [Base `knowledge` disponible dans Antigravity, vide pour ce projet], [non],
+)
+
+Ce tableau décrit le poste au 4 décembre 2026. Premier écart d'outillage dans l'équipe : le script `journal/tokens.py` ne lit que les transcripts Claude Code (`~/.claude/projects/`), alors qu'Antigravity enregistre ses propres journaux (`transcript.jsonl`) avec les compteurs de tokens mais sans grille tarifaire API publique pour les modèles utilisés.
+
+== Boucle de travail
+
+#align(center, block(inset: 8pt, stroke: 0.4pt + luma(160), radius: 3pt)[
+  *demande* → phase *Plan* (exploration en lecture seule, questions de cadrage) → *validation humaine du plan* → phase *Exécution* (modèle d'exécution + validation des commandes) → *vérification humaine* → commit → push *après confirmation* → PR vers `dev` → ligne dans `journal/dfs.csv`
+])
+
+La séparation entre planification et exécution s'appuie sur le mode Plan → Exécution d'Antigravity : tant que le mode Plan est actif, les outils d'édition sont bloqués et l'agent ne peut qu'observer le dépôt et clarifier les choix avant exécution. Une fois le plan validé, l'exécution bascule sur un modèle dédié, chaque commande shell non autorisée restant soumise à approbation. Membre du pôle DFS (authentification, API, front), Simon inscrit ses tâches dans `journal/dfs.csv`.
+
+== Ce qui est délégué, ce qui reste humain
+
+#table(
+  columns: (1fr, 1fr),
+  [Délégué à l'agent], [Fait ou décidé par l'humain],
+  [Exploration du dépôt et proposition du plan], [Cadrage du besoin et validation systématique du plan avant exécution],
+  [Exécution : code (auth, API, front), tests, documentation, journal], [Approbation des commandes shell, relecture des diffs, confirmation avant tout push et revue de PR],
+)
+
+== À évaluer ensuite
+
+- *Mode Plan → Exécution sur deux modèles* : quel gain de coût et de vitesse par rapport à un modèle fort unique sur toute la tâche, sans dégrader le taux de retouche ?
+- *Mesure des tokens sous Antigravity* : étendre `journal/tokens.py` pour lire les fichiers `transcript.jsonl` d'Antigravity afin d'automatiser le suivi des tours et des tokens hors Claude Code.
+- *Profil de permissions `request-review`* : le filtrage des commandes shell ralentit-il la boucle de travail par rapport au mode `auto` utilisé par le reste de l'équipe, ou évite-t-il des erreurs tôt ?
+
 = Autres membres
 
 #text(fill: luma(100))[À compléter par chaque membre, une sous-section par personne : outil, modèle, contexte, ce qui est délégué à l'IA et ce qui reste manuel.]
