@@ -45,7 +45,10 @@ def test_greedy_on_tiny_matches_the_hand_computed_timetable():
     }
     result = evaluate(problem, solution)
     assert result.feasible
-    assert result.gap_score == 0
+    # Waiting across lunch counts (lunch itself excluded): TP1a 11:30-12:00 (30 min, short gap),
+    # TD2 from the CM ending at 10:00 to its TD at 15:00: 2 h + 1 h 30 = 3 h 30 at 3 points an hour
+    assert result.short_gaps == 1 and result.long_gap_minutes == 210
+    assert result.gap_score == 1 + 3.5 * 3
     assert result.imbalance_minutes > 0  # everything on Monday: the known weakness of first fit
 
 

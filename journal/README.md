@@ -40,6 +40,12 @@ Exemple :
 
 Ajoutez vos lignes **en fin de fichier** pour limiter les conflits git.
 
+### Journal DFS : `dfs.csv`
+
+`dfs.csv` documente les tâches DFS, c'est-à-dire celles des modules `auth`, `api` et `front`. Il a les mêmes colonnes que `ia.csv`. La ligne d'une tâche DFS s'écrit à l'identique dans les deux fichiers, et une correction se reporte dans les deux.
+
+`ia.csv` reste le journal complet : `stats.py` ne lit que lui, ce qui évite de compter une tâche deux fois. Ne pas additionner les deux fichiers.
+
 ### Définitions
 
 - **Tâche** : une PR (ou une issue). Si elle s'étale sur plusieurs sessions, lancer `tokens.py` sur chaque plage et additionner.
