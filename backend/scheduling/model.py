@@ -41,6 +41,10 @@ class TimeGrid:
             for block_start, block_end in self.blocks
         )
 
+    def teaching_minutes_between(self, start_min: int, end_min: int) -> int:
+        """Minutes of [start, end] that fall inside teaching blocks (breaks such as lunch excluded)."""
+        return sum(max(0, min(end_min, b_end) - max(start_min, b_start)) for b_start, b_end in self.blocks)
+
     def half_day(self, start_min: int) -> HalfDay:
         return "MORNING" if start_min < self.blocks[-1][0] else "AFTERNOON"
 
