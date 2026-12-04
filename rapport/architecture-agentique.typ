@@ -3,7 +3,7 @@
 #show: rapport.with(
   title: "Notre architecture agentique",
   subtitle: "Groupe 3 — Projet B (emplois du temps), approche agentique",
-  date: "Version de travail — novembre 2026",
+  date: "Version de travail — décembre 2026",
 )
 
 L'équipe n'a pas un outillage homogène : une partie utilise Claude Code, une autre d'autres outils. Ce document décrit d'abord ce qui est commun à tous, puis chaque configuration individuelle.
@@ -16,7 +16,7 @@ L'équipe n'a pas un outillage homogène : une partie utilise Claude Code, une a
   [`AGENTS.md` (versionné)], [Contexte lu par l'agent à chaque session : stack, conventions de code, règles de sécurité, ce qu'il faut demander avant de faire.],
   [Branches et PR], [`feature/*` → `dev` → `main`. Tout passe par une PR relue par un humain.],
   [Trailers de commit], [`IA: genere` / `IA: retouche` / rien : origine de chaque ligne de code, pour mesurer les retouches et les bugs.],
-  [Journal `journal/ia.csv`], [Une ligne par tâche : temps, interventions humaines, tokens, coût. Écrite par l'agent en fin de tâche.],
+  [Journal `ia.csv` et `dfs.csv`], [Une ligne par tâche : temps, interventions humaines, tokens, coût. Écrite par l'agent en fin de tâche, dans `dfs.csv` pour les membres DFS.],
   [Tests], [pytest sur le vrai PostgreSQL. CI à venir.],
 )
 
@@ -100,6 +100,51 @@ Dans le prompt : Idée de feature/correction d'un bug provenant d'une issue ou a
 == À évaluer ensuite
 
 Qu'est ce qui est le plus efficace/le plus cher : sous agent ou pas ?
+
+= Clément : Claude Code avec Opus 5.5
+
+== Composants
+
+#table(
+  columns: (auto, 1fr, auto),
+  [Composant], [Configuration], [Utilisé ?],
+  [Agent principal], [Claude Code dans l'application de bureau Claude (onglet Code), sous Windows 11], [oui],
+  [Modèle], [Claude Opus 5.5, effort moyen, pour le développement ; Claude Sonnet 5.5 pour les petites tâches (journal, documentation).], [oui],
+  [Autonomie], [Mode `auto` : l'agent modifie les fichiers et lance les commandes sans demander de confirmation à chaque action.], [oui],
+  [Contexte projet], [`AGENTS.md` (commun)], [oui],
+  [Contexte personnel], [Aucun fichier global (`CLAUDE.md`)], [non],
+  [Outils web], [Navigateur intégré à l'application et extension Claude in Chrome. `gh` n'est pas installé sur ce poste.], [oui],
+  [Serveurs MCP], [Aucun serveur déclaré dans la configuration globale ou du projet], [—],
+  [Sous-agents], [Intégrés à Claude Code @claudecode2026subagents], [non],
+  [Sessions liées], [Une session peut en ouvrir une autre dans l'application pour une tâche à part, par exemple la rédaction de cette partie.], [oui],
+  [Hooks], [Aucun, ni personnel ni propre au projet], [non],
+  [Mémoire persistante], [Disponible, vide pour ce projet], [non],
+)
+
+Ce tableau décrit le poste au 4 décembre 2026. La colonne « Utilisé ? » porte sur le projet. La première tâche de Clément inscrite au journal (la création du journal DFS) a été menée avec Sonnet 5.5 : l'usage d'Opus 5.5 sur le développement reste à mesurer.
+
+== Boucle de travail
+
+#align(center, block(inset: 8pt, stroke: 0.4pt + luma(160), radius: 3pt)[
+  *demande* → l'agent propose un *plan* → *validation humaine du plan* → l'agent exécute → *vérification humaine* → PR vers `dev` → *relecture de la PR* → fusion → ligne de journal
+])
+
+La validation se place avant l'écriture du code, pour corriger l'approche quand cela coûte encore peu, puis avant et pendant la PR, pour contrôler le résultat. La ligne de journal de Clément, membre DFS, va dans `journal/dfs.csv`.
+
+== Ce qui est délégué, ce qui reste humain
+
+#table(
+  columns: (1fr, 1fr),
+  [Délégué à l'agent], [Fait ou décidé par l'humain],
+  [Proposition du plan], [Validation du plan avant exécution],
+  [Exécution : code, documentation, journal], [Vérification du résultat et relecture de la PR],
+)
+
+== À évaluer ensuite
+
+- *Opus 5.5 ou Sonnet 5.5* : sur des tâches comparables, quel écart de coût, d'interventions et de temps de revue ?
+- *Plan validé d'abord* : réduit-il les corrections après coup et le taux de retouche ?
+- *Sessions liées* : que coûte une tâche confiée à une session à part, qui repart avec un contexte neuf ?
 
 = Autres membres
 

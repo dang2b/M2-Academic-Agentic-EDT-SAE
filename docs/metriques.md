@@ -97,7 +97,7 @@ Lien vers SonarQube Cloud : https://www.sonarsource.com/products/sonarqube/cloud
 
 ## V) Journal IA (`journal/`)
 
-Ces métriques sont déjà mesurées par le journal : une ligne par tâche dans `journal/ia.csv`, les trailers `IA:` et `Corrige:` des commits, `journal/tokens.py` et `journal/stats.py`. Mode d'emploi : `journal/README.md`. Les numéros `M1`–`M5` renvoient aux métriques du plan de projet.
+Ces métriques sont déjà mesurées par le journal : une ligne par tâche dans `journal/ia.csv` ou `journal/dfs.csv` (membres DFS ; `ia.csv` désigne ci-dessous les deux fichiers), les trailers `IA:` et `Corrige:` des commits, `journal/tokens.py` et `journal/stats.py`. Mode d'emploi : `journal/README.md`. Les numéros `M1`–`M5` renvoient aux métriques du plan de projet.
 
 | Métrique | Source | État |
 | :--- | :--- | :--- |
