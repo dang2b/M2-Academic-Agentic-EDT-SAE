@@ -84,6 +84,6 @@ jobs:
 
       - name: SonarQube Cloud
         if: env.SONAR_TOKEN != ''  # skipped until the SONAR_TOKEN secret is set
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v6  # v5 has a known vulnerability
         with:
           projectBaseDir: backend
