@@ -84,6 +84,9 @@ jobs:
 
       - name: SonarQube Cloud
         if: env.SONAR_TOKEN != ''  # skipped until the SONAR_TOKEN secret is set
+        # Not blocking: an outage of SonarQube Cloud (HTTP 502 seen on 2026-12-04) must not block a PR
+        # whose tests pass, and no quality threshold has been chosen yet.
+        continue-on-error: true
         uses: SonarSource/sonarqube-scan-action@v6  # v5 has a known vulnerability
         with:
           projectBaseDir: backend
