@@ -53,7 +53,7 @@ Commande : `python -m scheduling.benchmark` (depuis `backend/`).
   [`random@1` \ (référence)], [Heure et salle tirées au hasard pour chaque séance, sans aucune contrainte. Sert de plancher à battre.], [$O(n)$], [Presque jamais valide.],
   [`greedy@1`], [Séances les plus contraintes d'abord (moins de salles possibles, puis plus de conflits, puis plus longues) ; chacune prend le premier créneau libre de la semaine et la plus petite salle qui convient ; aucun retour arrière.], [$O(n log n)$ pour le tri, puis $O(n dot S dot (R + n))$ au pire ($S$ débuts possibles, $R$ salles)], [Ne revient jamais sur un choix : peut laisser des séances non placées alors qu'une solution existe. Remplit le début de semaine en premier.],
   [`dsatur@1`], [Coloration de graphe DSatur adaptée : la séance qui a le *moins de placements encore possibles* (créneau + salle libre) passe en premier, et ce classement est *recalculé après chaque placement*. Elle prend ensuite le premier créneau libre, comme le glouton : seule la règle d'ordre change.], [$O(n^2 dot S dot (R + n))$ au pire, soit environ $n$ fois le glouton], [Plus lent (≈ 100 fois sur 34 séances). Remplit toujours le début de semaine en premier.],
-  [`annealing@1` \ _à venir_], [Recuit simulé à partir de la solution DSatur : fait évoluer *une* solution par petits déplacements, en acceptant parfois une moins bonne pour sortir des minimums locaux. Vise les trous et le déséquilibre.], [$O("itérations" times "coût d'un mouvement")$], [—],
+  [`annealing@1`], [Recuit simulé à partir de la solution DSatur. *Mouvement* : une séance tirée au hasard est déplacée vers un autre créneau où elle tient (profs, groupes, salle libres), donc aucune contrainte dure n'est jamais cassée. *Coût* : score souple + 100 par séance non placée. *Acceptation* (Metropolis) : un mouvement qui améliore est gardé ; un mouvement qui dégrade de $Delta$ est gardé avec la probabilité $e^(-Delta \/ T)$. *Refroidissement* géométrique de $T_0$ à $T_0 dot 10^(-3)$ en 10 000 itérations, $T_0$ calibré pour accepter une dégradation moyenne une fois sur deux au départ. La meilleure solution vue est rendue.], [$O("itérations" times (S dot (R + n) + G dot n))$], [Résultat aléatoire (dépend de la graine). Environ 2 s par exécution. Exploite les failles du score (voir ci-dessous).],
   [`genetic@1` \ _à venir_], [Algorithme génétique : fait évoluer une *population* de solutions par sélection, croisement et mutation. Comparé au recuit à budget de temps égal (demande de l'enseignant).], [$O("générations" times "taille de population" times "coût d'une évaluation")$], [—],
 )
 
@@ -82,12 +82,15 @@ Toutes les contraintes dures sont respectées et il n'y a aucun trou, mais *tout
   [`tiny`], [`random@1`], [5], [0 %], [2,8], [0], [9,68 ± 1,47],
   [`tiny`], [`greedy@1`], [1], [100 %], [0], [0], [11,20],
   [`tiny`], [`dsatur@1`], [1], [100 %], [0], [0], [11,20],
+  [`tiny`], [`annealing@1`], [5], [100 %], [0], [0], [6,60 ± 0],
   [`demo`], [`random@1`], [5], [0 %], [46,6], [0], [62,50 ± 12,78],
   [`demo`], [`greedy@1`], [1], [100 %], [0], [0], [92,60],
   [`demo`], [`dsatur@1`], [1], [100 %], [0], [0], [90,20],
+  [`demo`], [`annealing@1`], [5], [100 %], [0], [0], [*8,00 ± 1,30*],
   [`tight`], [`random@1`], [5], [0 %], [56,8], [0], [62,50 ± 12,78],
   [`tight`], [`greedy@1`], [1], [0 %], [0], [*7*], [78,50],
   [`tight`], [`dsatur@1`], [1], [100 %], [0], [*0*], [73,40],
+  [`tight`], [`annealing@1`], [5], [100 %], [0], [0], [*11,48 ± 2,81*],
 )
 
 Instances : `demo` est une semaine réaliste d'une promo de L3 (34 séances, 7 profs, 6 salles) ; `tight` est la même semaine avec moins de ressources (une seule salle de TD et un seul labo, Robert disponible seulement le lundi et le vendredi, Petit, Bernard et Leroy absents un ou deux jours).
@@ -95,6 +98,8 @@ Instances : `demo` est une semaine réaliste d'une promo de L3 (34 séances, 7 p
 - Sur les instances faciles, glouton et DSatur placent tout ; le hasard obtient un meilleur score souple parce qu'il étale les cours, mais ses solutions sont invalides.
 - Sur `tight`, *le glouton laisse 7 séances de côté* (les 6 TP Réseaux de Robert et un TP de bases de données) : son ordre, fixé au départ, ne voit pas que Robert ne vient que deux jours, et le labo est déjà pris quand vient le tour de ses TP. *DSatur les place toutes*, parce qu'il traite toujours d'abord la séance qui a le moins d'options.
 - Ce gain se paie en temps de calcul (0,35 s contre 0,003 s), négligeable ici mais à surveiller sur de grandes instances.
+- *Le recuit divise le score souple par plus de 10* (90,2 → 8,0 sur `demo`, 73,4 → 11,5 sur `tight`) en restant valide : il répartit les cours sur toute la semaine et supprime les trous. Il coûte environ 2 s par exécution, et son résultat varie selon la graine (écart-type de 1,3 à 2,8 points).
+- *Limite révélée* : le recuit optimise exactement le score qu'on lui donne. Comme un trou n'est compté qu'à l'intérieur d'une demi-journée, il produit des journées « cours à 8 h 30, puis rien jusqu'à 15 h 30 », que le score ne pénalise pas. La définition d'un trou est à revoir (compter aussi l'attente entre le matin et l'après-midi, au-delà de la pause de midi).
 
 Les jeux de données de tailles croissantes viendront du générateur.
 

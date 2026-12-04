@@ -73,6 +73,14 @@ def evaluate(problem: Problem, solution: Solution, weights: Weights = Weights())
     return result
 
 
+def soft_evaluation(problem: Problem, placements: list[Placement], weights: Weights = Weights()) -> Evaluation:
+    """Soft score only, for algorithms that never break a hard constraint (no hard checks: faster)."""
+    result = Evaluation(weights=weights)
+    _score_gaps_and_balance(problem, placements, result)
+    result.preference_misses = _preference_misses(problem, placements)
+    return result
+
+
 def _valid(problem: Problem, p: Placement) -> bool:
     session = problem.sessions_by_id.get(p.session_id)
     return (
