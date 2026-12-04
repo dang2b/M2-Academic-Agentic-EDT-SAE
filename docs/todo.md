@@ -62,8 +62,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 
 ## Qualité, CI, déploiement
 
-- [ ] CI GitHub Actions : pytest et couverture, radon, SonarQube Cloud (voir `metriques.md`), bandit, pip-audit.
-- [ ] SonarCloud : dette, duplication, code IA comparé au code manuel.
+- [ ] CI GitHub Actions : pytest et couverture, radon, SonarQube Cloud (voir `metriques.md`), pip-audit.
+- [ ] SonarQube Cloud : dette, duplication, couverture (#34).
 - [ ] Déploiement (CD sur push `main`) :
   - [x] Secrets du dépôt : `GHCR_USERNAME`, `GHCR_PAT`, `SERVER_IP`, `SERVER_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`. Testés le 2026-11-05 par un workflow temporaire (connexion ghcr et SSH en vérification stricte).
   - [ ] Workflow `.github/workflows/deploy.yml` sur push `main` : build de l'image, push sur ghcr, puis en SSH sur le VPS `docker compose pull && docker compose up -d`.
@@ -75,11 +75,14 @@ Algorithmes (`backend/scheduling/`, Python pur) :
   - [x] Protection de `main` et `dev` (ruleset GitHub : PR obligatoire, pas de force push ni de suppression), mise en place le 2026-11-06.
   - [ ] Tests obligatoires avant le déploiement.
   - [ ] Sauvegardes de la base (`pg_dump` planifié).
-- [ ] Tests e2e, charge (k6/locust), Lighthouse, questionnaire SUS.
+- [ ] Tests e2e.
 
 ## Mesure et architecture agentique
 
 - [ ] Une ligne de journal par tâche, avec l'estimation notée **avant** de commencer.
+- [ ] Questionnaire de la partie IV de `metriques.md` (plaisir, apprentissage, collaboration, relation à l'IA), échelle à 7 points : le rédiger, décider quand le faire passer, et le faire remplir aussi au groupe 2.
+- [ ] Script des métriques de PR de la partie II (première soumission acceptée, taux de rejet, PR mergées par sprint, taille), depuis l'API GitHub.
+- [ ] Tests qui passent du premier coup : à lire dans le premier passage de la CI, une fois la CI en place.
 - [ ] `tokens.py` pour les autres outils, dont OpenCode (#8).
 - [ ] Formaliser l'architecture agentique (`rapport/architecture-agentique.typ`) :
   - [x] socle commun, configurations de Daniel (#16) et de Thomas (#20) ;
