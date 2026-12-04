@@ -44,14 +44,23 @@ class Occupancy:
     def room_free(self, room_id: int, day: int, start: int, end: int) -> bool:
         return not _overlaps(self._rooms[(room_id, day)], start, end)
 
-    def add(self, placement: Placement) -> None:
+    def _cells(self, placement: Placement) -> list[list[Interval]]:
         session = self.problem.sessions_by_id[placement.session_id]
-        interval = (placement.start_min, placement.end_min)
-        for teacher in session.teacher_ids:
-            self._teachers[(teacher, placement.day)].append(interval)
-        for group in session.group_ids:
-            self._groups[(group, placement.day)].append(interval)
-        self._rooms[(placement.room_id, placement.day)].append(interval)
+        day = placement.day
+        return (
+            [self._teachers[(t, day)] for t in session.teacher_ids]
+            + [self._groups[(g, day)] for g in session.group_ids]
+            + [self._rooms[(placement.room_id, day)]]
+        )
+
+    def add(self, placement: Placement) -> None:
+        for cell in self._cells(placement):
+            cell.append((placement.start_min, placement.end_min))
+
+    def remove(self, placement: Placement) -> None:
+        """Undo `add`, to move a session (local search)."""
+        for cell in self._cells(placement):
+            cell.remove((placement.start_min, placement.end_min))
 
 
 def feasible_placements(problem: Problem, occupancy: Occupancy, session: SessionRequest) -> Iterator[Placement]:
