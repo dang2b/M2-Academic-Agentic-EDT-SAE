@@ -53,6 +53,8 @@ Métriques retenues pour comparer l'approche agentique (groupe 3) et l'approche 
   - **Source** : Perera, Tempero, Tu & Blincoe, 2024 — « A Systematic Mapping Study Exploring Quantification Approaches to Code, Design, and Architecture Technical Debt », *ACM TOSEM*, 33(7).
   - **Lien** : https://dl.acm.org/doi/10.1145/3675393
 
+**Mesure automatique** : `journal/repo_stats.py` (lancé à chaque run de CI, résultat dans l'artefact `reports`) mesure le nombre de lignes de code, les tests unitaires et d'intégration, le nombre de PR fusionnées (par semaine, faute de sprints), la taille des PR, le taux de rejet des PR, le taux de première soumission acceptée, le nombre de fichiers source, les fichiers par module et les fichiers orphelins. La couverture vient de pytest en CI. Les tests qui passent du premier coup restent à mesurer.
+
 ## III) Dette technique
 
 La dette technique fait référence aux coûts futurs de révision ou de maintenance résultant de la priorité donnée à la vitesse et aux raccourcis plutôt qu'à la qualité du code dans le développement de logiciels, la dette s'accumulant au fil du temps et nécessitant des ressources pour être remboursée. La dette s'accumule au fil du temps et nécessite des ressources pour être remboursée. Il est essentiel pour l'équipe de développement d'aborder et de minimiser cette dette dès le début d'un projet afin de maintenir l'efficacité et le succès à long terme.

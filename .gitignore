@@ -20,3 +20,4 @@ backend/.coverage
 backend/coverage.xml
 backend/bandit.json
 backend/pip-audit.json
+backend/repo-stats.json
