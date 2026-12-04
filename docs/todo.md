@@ -63,7 +63,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 ## Qualité, CI, déploiement
 
 - [x] CI GitHub Actions (`.github/workflows/ci.yml`) : pytest et couverture (98 %), complexité radon bloquante, SonarQube Cloud.
-- [ ] Compléter la CI : bandit, pip-audit, gitleaks (vulnérabilités et secrets exposés).
+- [x] Rapports de sécurité en CI, non bloquants (artefact `reports`) : bandit, pip-audit, gitleaks. Au 2026-12-04 : aucune faille dans les dépendances, aucun secret dans les 113 commits, 9 alertes bandit de gravité faible, toutes relues comme faux positifs (module `random` utilisé pour les heuristiques, appel fixe à `git` dans le banc).
+- [ ] Rendre bandit, pip-audit et gitleaks bloquants une fois les faux positifs traités.
 - [ ] Rendre la CI obligatoire avant fusion (ruleset de `main` et `dev`, admin : Daniel).
 - [ ] SonarQube Cloud : dette, duplication, couverture (#34).
 - [ ] Déploiement (CD sur push `main`) :

@@ -31,7 +31,7 @@ python journal/stats.py                   # agrégation du journal et des traile
 ```
 
 - Pour ajouter une dépendance Python : l'ajouter dans `backend/requirements.txt` (`requirements-dev.txt` pour un outil de test), puis `docker compose up --build`.
-- CI GitHub Actions (`.github/workflows/ci.yml`) sur chaque PR et push vers `dev` et `main` : pytest avec couverture sur un PostgreSQL 16, complexité radon (échoue au-delà de 10), puis SonarQube Cloud (SQALE) si le secret `SONAR_TOKEN` existe.
+- CI GitHub Actions (`.github/workflows/ci.yml`) sur chaque PR et push vers `dev` et `main` : pytest avec couverture sur un PostgreSQL 16, complexité radon (échoue au-delà de 10), rapports de sécurité non bloquants (bandit, pip-audit, gitleaks, en artefacts), puis SonarQube Cloud (SQALE) si le secret `SONAR_TOKEN` existe.
 
 ## Stack
 
