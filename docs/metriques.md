@@ -82,6 +82,16 @@ Lien vers SonarQube Cloud : https://www.sonarsource.com/products/sonarqube/cloud
 - Robredo Manero et al., « Evaluating Time-Dependent Methods and Seasonal Effects in Code Technical Debt Prediction ». https://oulurepo.oulu.fi/bitstream/handle/10024/58007/nbnfioulu-202508195393.pdf?sequence=1&isAllowed=y#8#14#8
 - « SQALE, the Ultimate Quality Model to Assess Technical Debt ». [sonarsource](https://www.sonarsource.com/blog/sqale-the-ultimate-quality-model-to-assess-technical-debt/#1)
 
+### Relevés
+
+Commande : `python journal/sonar_stats.py -o rapport/donnees/sonarqube-<date>.json` (API publique de SonarQube Cloud, sans token).
+
+| Date | SQALE index | Debt ratio | Note SQALE | Fiabilité | Sécurité | Duplication | Complexité cognitive | Couverture |
+| :--- | ---: | ---: | :---: | :---: | :---: | ---: | ---: | ---: |
+| 2026-12-04 | 0 min | 0,0 % | A | A | D | 0,0 % | 331 | 97,7 % (PR) |
+
+Le 2026-12-04 : la branche principale vue par SonarQube est `main`, analysée avant la CI (analyse automatique, sans couverture) ; la couverture vient des analyses de PR. La note de sécurité D vient de 4 alertes sur `backend/Dockerfile` (image lancée en `root`, copie récursive de tout le dossier, dépendances non verrouillées, installation sans `--only-binary`).
+
 ## IV) Qualitatif social / psychologique
 
 - **Plaisir à la réalisation du projet** : « J'ai pris du plaisir à faire ce projet ».
