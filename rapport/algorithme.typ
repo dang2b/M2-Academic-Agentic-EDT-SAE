@@ -26,7 +26,7 @@
   [Salle], [une salle n'accueille qu'un cours à la fois, assez grande et du bon type (salle de TP)], [—],
   [Indisponibilités], [prof ou salle indisponible], [—],
   table.cell(colspan: 3)[*Souples* : mesurées par un score, à minimiser],
-  [Trou], [temps libre entre deux cours d'une même demi-journée, vu par chaque groupe le plus fin avec les cours de ses groupes parents ; la pause de midi n'en est pas un], [1 si < 1 h, sinon 3 / h],
+  [Trou], [attente entre deux cours d'une même journée, vue par chaque groupe le plus fin avec les cours de ses groupes parents. L'attente entre le matin et l'après-midi compte, mais pas la pause de midi, qu'aucun cours ne peut remplir : fin à 10 h puis reprise à 15 h 30 = 4 h de trou], [1 si < 1 h, sinon 3 / h],
   [Préférence], [cours d'un prof en dehors de ses jours ou demi-journées préférés], [1],
   [Équilibre], [écart entre les heures de cours d'un jour et la moyenne de la semaine], [1 / h],
 )
@@ -79,18 +79,18 @@ Toutes les contraintes dures sont respectées et il n'y a aucun trou, mais *tout
 #table(
   columns: (auto, auto, auto, auto, auto, auto, auto),
   [Instance], [Algorithme], [Exécutions], [Valides], [Violations], [Non placées], [Score souple],
-  [`tiny`], [`random@1`], [5], [0 %], [2,8], [0], [9,68 ± 1,47],
-  [`tiny`], [`greedy@1`], [1], [100 %], [0], [0], [11,20],
-  [`tiny`], [`dsatur@1`], [1], [100 %], [0], [0], [11,20],
+  [`tiny`], [`random@1`], [5], [0 %], [2,8], [0], [11,18 ± 3,52],
+  [`tiny`], [`greedy@1`], [1], [100 %], [0], [0], [22,70],
+  [`tiny`], [`dsatur@1`], [1], [100 %], [0], [0], [18,20],
   [`tiny`], [`annealing@1`], [5], [100 %], [0], [0], [6,60 ± 0],
-  [`demo`], [`random@1`], [5], [0 %], [46,6], [0], [62,50 ± 12,78],
-  [`demo`], [`greedy@1`], [1], [100 %], [0], [0], [92,60],
-  [`demo`], [`dsatur@1`], [1], [100 %], [0], [0], [90,20],
-  [`demo`], [`annealing@1`], [5], [100 %], [0], [0], [*8,00 ± 1,30*],
-  [`tight`], [`random@1`], [5], [0 %], [56,8], [0], [62,50 ± 12,78],
-  [`tight`], [`greedy@1`], [1], [0 %], [0], [*7*], [78,50],
-  [`tight`], [`dsatur@1`], [1], [100 %], [0], [*0*], [73,40],
-  [`tight`], [`annealing@1`], [5], [100 %], [0], [0], [*11,48 ± 2,81*],
+  [`demo`], [`random@1`], [5], [0 %], [46,6], [0], [153,10 ± 48,86],
+  [`demo`], [`greedy@1`], [1], [100 %], [0], [0], [132,60],
+  [`demo`], [`dsatur@1`], [1], [100 %], [0], [0], [140,20],
+  [`demo`], [`annealing@1`], [5], [100 %], [0], [0], [*12,60 ± 1,30*],
+  [`tight`], [`random@1`], [5], [0 %], [56,8], [0], [153,10 ± 48,86],
+  [`tight`], [`greedy@1`], [1], [0 %], [0], [*7*], [127,00],
+  [`tight`], [`dsatur@1`], [1], [100 %], [0], [*0*], [124,90],
+  [`tight`], [`annealing@1`], [5], [100 %], [0], [0], [*26,66 ± 3,99*],
 )
 
 Instances : `demo` est une semaine réaliste d'une promo de L3 (34 séances, 7 profs, 6 salles) ; `tight` est la même semaine avec moins de ressources (une seule salle de TD et un seul labo, Robert disponible seulement le lundi et le vendredi, Petit, Bernard et Leroy absents un ou deux jours).
@@ -98,8 +98,9 @@ Instances : `demo` est une semaine réaliste d'une promo de L3 (34 séances, 7 p
 - Sur les instances faciles, glouton et DSatur placent tout ; le hasard obtient un meilleur score souple parce qu'il étale les cours, mais ses solutions sont invalides.
 - Sur `tight`, *le glouton laisse 7 séances de côté* (les 6 TP Réseaux de Robert et un TP de bases de données) : son ordre, fixé au départ, ne voit pas que Robert ne vient que deux jours, et le labo est déjà pris quand vient le tour de ses TP. *DSatur les place toutes*, parce qu'il traite toujours d'abord la séance qui a le moins d'options.
 - Ce gain se paie en temps de calcul (0,35 s contre 0,003 s), négligeable ici mais à surveiller sur de grandes instances.
-- *Le recuit divise le score souple par plus de 10* (90,2 → 8,0 sur `demo`, 73,4 → 11,5 sur `tight`) en restant valide : il répartit les cours sur toute la semaine et supprime les trous. Il coûte environ 2 s par exécution, et son résultat varie selon la graine (écart-type de 1,3 à 2,8 points).
-- *Limite révélée* : le recuit optimise exactement le score qu'on lui donne. Comme un trou n'est compté qu'à l'intérieur d'une demi-journée, il produit des journées « cours à 8 h 30, puis rien jusqu'à 15 h 30 », que le score ne pénalise pas. La définition d'un trou est à revoir (compter aussi l'attente entre le matin et l'après-midi, au-delà de la pause de midi).
+- *Le recuit divise le score souple par 5 à 10* (140,2 → 12,6 sur `demo`, 124,9 → 26,7 sur `tight`) en restant valide : il répartit les cours sur la semaine et ne laisse *aucun trou*, en collant les cours de part et d'autre de la pause de midi. Il coûte environ 2 s par exécution, et son résultat varie selon la graine (écart-type de 1,3 à 4,0 points).
+- *Une limite révélée puis corrigée* : avec la première définition, un trou n'était compté qu'à l'intérieur d'une demi-journée. Le recuit, qui optimise exactement le score qu'on lui donne, produisait alors des journées « cours à 8 h 30, puis rien jusqu'à 15 h 30 » non pénalisées. L'attente entre le matin et l'après-midi compte désormais (pause de midi exclue). Avant la correction, le recuit obtenait 8,0 sur `demo` ; après, 12,6 : il garde 0 trou mais doit accepter un peu plus de déséquilibre.
+- La nouvelle définition pèse surtout sur le glouton et DSatur (environ +40 points), qui ne cherchent pas à éviter les trous. Sur `demo`, le glouton passe même devant DSatur (132,6 contre 140,2) : leur ordre sur le score souple est un effet de bord, ni l'un ni l'autre ne l'optimisant.
 
 Les jeux de données de tailles croissantes viendront du générateur.
 
