@@ -81,5 +81,5 @@ rapport/           documents pour l'enseignant (Typst)
 - **Branches** : `feature/<nom>`, `fix/<nom>` ou `docs/<nom>`, puis PR vers `dev`. `main` ne reçoit que des PR depuis `dev`.
 - **Commits** : Conventional Commits en anglais, avec le trailer d'origine du code (`IA: genere`, `IA: retouche`, rien pour du code écrit à la main). Activez le modèle : `git config commit.template .gitmessage`.
 - **Schéma et API** : toute modification passe par une ligne dans [`docs/CHANGELOG-schema-api.md`](docs/CHANGELOG-schema-api.md).
-- **Journal** : une ligne par tâche dans `journal/ia.csv`, mode d'emploi dans [`journal/README.md`](journal/README.md).
+- **Journal** : une ligne par tâche dans `journal/dfs.csv` (membres DFS) ou `journal/ia.csv` (autres), mode d'emploi dans [`journal/README.md`](journal/README.md).
 - **Agents IA** : ils lisent [`AGENTS.md`](AGENTS.md), qui contient les règles du projet (commandes, conventions de code, sécurité, limites).

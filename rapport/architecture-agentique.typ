@@ -16,7 +16,7 @@ L'équipe n'a pas un outillage homogène : une partie utilise Claude Code, une a
   [`AGENTS.md` (versionné)], [Contexte lu par l'agent à chaque session : stack, conventions de code, règles de sécurité, ce qu'il faut demander avant de faire.],
   [Branches et PR], [`feature/*` → `dev` → `main`. Tout passe par une PR relue par un humain.],
   [Trailers de commit], [`IA: genere` / `IA: retouche` / rien : origine de chaque ligne de code, pour mesurer les retouches et les bugs.],
-  [Journal `journal/ia.csv`], [Une ligne par tâche : temps, interventions humaines, tokens, coût. Écrite par l'agent en fin de tâche.],
+  [Journal `ia.csv` et `dfs.csv`], [Une ligne par tâche : temps, interventions humaines, tokens, coût. Écrite par l'agent en fin de tâche, dans `dfs.csv` pour les membres DFS.],
   [Tests], [pytest sur le vrai PostgreSQL. CI à venir.],
 )
 
@@ -121,7 +121,7 @@ Qu'est ce qui est le plus efficace/le plus cher : sous agent ou pas ?
   [Mémoire persistante], [Disponible, vide pour ce projet], [non],
 )
 
-Ce tableau décrit le poste au 4 décembre 2026. La colonne « Utilisé ? » porte sur le projet. La première tâche de Clément inscrite au journal (journal DFS) a été menée avec Sonnet 5.5 : l'usage d'Opus 5.5 sur le développement reste à mesurer.
+Ce tableau décrit le poste au 4 décembre 2026. La colonne « Utilisé ? » porte sur le projet. La première tâche de Clément inscrite au journal (la création du journal DFS) a été menée avec Sonnet 5.5 : l'usage d'Opus 5.5 sur le développement reste à mesurer.
 
 == Boucle de travail
 
@@ -129,7 +129,7 @@ Ce tableau décrit le poste au 4 décembre 2026. La colonne « Utilisé ? » por
   *demande* → l'agent propose un *plan* → *validation humaine du plan* → l'agent exécute → *vérification humaine* → PR vers `dev` → *relecture de la PR* → fusion → ligne de journal
 ])
 
-La validation se place avant l'écriture du code, pour corriger l'approche quand cela coûte encore peu, puis avant et pendant la PR, pour contrôler le résultat. Pour les tâches DFS (`auth`, `api`, `front`), la ligne de journal est aussi copiée dans `journal/dfs.csv`.
+La validation se place avant l'écriture du code, pour corriger l'approche quand cela coûte encore peu, puis avant et pendant la PR, pour contrôler le résultat. La ligne de journal de Clément, membre DFS, va dans `journal/dfs.csv`.
 
 == Ce qui est délégué, ce qui reste humain
 

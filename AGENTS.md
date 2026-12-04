@@ -4,18 +4,18 @@ Fork du starter commun aux 4 groupes : SIS/ERP éducatif, sous-projet B (emplois
 
 ## Fin de tâche : la ligne du journal IA
 
-Le journal est une donnée centrale du rapport : une tâche n'est pas terminée tant que sa ligne n'est pas dans `journal/ia.csv`. C'est à l'agent d'y penser, sans attendre qu'on le lui demande :
+Le journal est une donnée centrale du rapport : une tâche n'est pas terminée tant que sa ligne n'est pas dans le journal : `journal/dfs.csv` pour les membres DFS (Clément, Simon, Thibaut), `journal/ia.csv` pour les autres. C'est à l'agent d'y penser, sans attendre qu'on le lui demande :
 
 1. Au début d'une tâche, noter l'heure (`date "+%Y-%m-%d %H:%M"`).
 2. Une fois la tâche finie (PR ouverte, ou dernier commit poussé s'il n'y a pas de PR), **avant d'annoncer la fin**, lancer `python journal/tokens.py --since "<heure de début>"`.
-3. Ajouter la ligne en fin de fichier, au format de `journal/README.md`, **sans attendre de validation** : colonnes recopiées de `tokens.py`, `temps_reel_min` compris (sa valeur `duree_min`, sans la remettre en doute) ; `interventions` comptées d'après la conversation, avec les messages comptés résumés dans `commentaire`. Ce que l'agent ne peut pas savoir (`estimation_min`, `temps_revue_min`) reste vide, jamais inventé : l'humain complète ou corrige après.
+3. Ajouter la ligne en fin du fichier de l'auteur (`dfs.csv` ou `ia.csv`), au format de `journal/README.md`, **sans attendre de validation** : colonnes recopiées de `tokens.py`, `temps_reel_min` compris (sa valeur `duree_min`, sans la remettre en doute) ; `interventions` comptées d'après la conversation, avec les messages comptés résumés dans `commentaire`. Ce que l'agent ne peut pas savoir (`estimation_min`, `temps_revue_min`) reste vide, jamais inventé : l'humain complète ou corrige après.
 4. La commiter sur la branche de la tâche (`docs(journal): ...`, sans trailer) et la pousser sur la PR.
 
 Si une nouvelle tâche commence dans la même conversation, faire d'abord la ligne de la précédente. Module `infra-agent` pour le travail sur l'architecture agentique elle-même.
 
-### Tâches DFS : aussi dans `journal/dfs.csv`
+### Deux fichiers : `journal/ia.csv` et `journal/dfs.csv`
 
-Une tâche DFS est une tâche qui touche au périmètre DFS (auth, API, front : modules `auth`, `api`, `front`), quel qu'en soit l'auteur. Chaque tâche DFS effectuée par l'agent est documentée dans `journal/dfs.csv` : à l'étape 3, ajouter **la même ligne**, à l'identique, en fin de `journal/ia.csv` **et** de `journal/dfs.csv` (mêmes colonnes), puis commiter les deux ensemble à l'étape 4. `ia.csv` reste le journal complet ; une correction faite ensuite sur une ligne se reporte dans les deux fichiers.
+Le fichier dépend de l'**auteur** de la tâche, quel que soit son module : `dfs.csv` pour les membres DFS, `ia.csv` pour les autres. Les deux ont les mêmes colonnes. Une tâche n'a **qu'une ligne, dans un seul fichier**, sans copie dans l'autre ; le journal complet est la réunion des deux, que lit `journal/stats.py`.
 
 ## Commandes
 
@@ -70,7 +70,7 @@ FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, py
 | Cadrage de l'enseignant | `docs/document_cadrage_M2_2026_2027_projet_SAE.md` |
 | Plan complet des 4 groupes | `docs/Plan_Projet_M2.md` : images base64, **lire par plage de lignes** (groupe 3 : l. 247-483) |
 | Métriques et rétrospectives | `docs/metriques.md`, `docs/retros/sprint-N.md` |
-| Journal IA, journal DFS et trailers | `journal/README.md` |
+| Journal IA (`ia.csv`, `dfs.csv`) et trailers | `journal/README.md` |
 
 ## Règles
 
@@ -85,7 +85,7 @@ FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, py
   - chaque route vérifie le JWT et le rôle requis (RBAC), et un utilisateur n'accède qu'à ses propres données (notes, préférences, disponibilités) ;
   - entrées validées par des modèles Pydantic, imports CSV compris ;
   - mots de passe hachés en bcrypt ; aucun secret, token ou mot de passe dans le code, les logs ou les réponses d'API.
-- Une ligne par tâche dans `journal/ia.csv` (et sa copie dans `journal/dfs.csv` pour une tâche DFS), proposée par l'agent dès la fin de la tâche (voir « Fin de tâche » en haut de ce fichier).
+- Une ligne par tâche dans `journal/dfs.csv` (membres DFS) ou `journal/ia.csv` (autres), proposée par l'agent dès la fin de la tâche (voir « Fin de tâche » en haut de ce fichier).
 - Les scripts de `journal/` doivent tolérer les données manquantes : les conventions ne sont pas suivies par tout le monde, et une partie de l'équipe n'a pas Claude Code.
 - Documents pour l'enseignant : dans `rapport/`, en Typst, avec le gabarit `rapport/template.typ` et la bibliographie `rapport/refs.bib` (IEEE). Chaque source est vérifiée, jamais inventée. L'enseignant note le recul critique plus que le résultat, et le rapport compare deux manières d'utiliser l'IA (classique et agentique), pas l'humain contre l'IA.
 

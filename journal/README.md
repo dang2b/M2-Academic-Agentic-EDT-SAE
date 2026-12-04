@@ -6,7 +6,19 @@ Sert à mesurer :
 - le coût fixe de l'architecture agentique ;
 - les bugs venant du code généré par rapport au code écrit à la main.
 
-## 1. Une ligne par tâche dans `ia.csv`
+## 1. Une ligne par tâche
+
+Le journal tient en deux fichiers, selon l'**auteur** de la tâche, quel que soit son module :
+
+| Fichier | Auteurs |
+| :--- | :--- |
+| `dfs.csv` | membres DFS : Clément, Simon, Thibaut |
+| `ia.csv` | les autres membres |
+
+Les deux ont les mêmes colonnes. Une tâche n'a qu'une ligne, dans un seul fichier. Le journal complet est la réunion des deux : `stats.py` lit les deux, et ne compte qu'une fois une ligne identique présente dans les deux.
+
+### Colonnes
+
 
 | Colonne | Contenu |
 | :--- | :--- |
@@ -39,12 +51,6 @@ Exemple :
 ```
 
 Ajoutez vos lignes **en fin de fichier** pour limiter les conflits git.
-
-### Journal DFS : `dfs.csv`
-
-`dfs.csv` documente les tâches DFS, c'est-à-dire celles des modules `auth`, `api` et `front`. Il a les mêmes colonnes que `ia.csv`. La ligne d'une tâche DFS s'écrit à l'identique dans les deux fichiers, et une correction se reporte dans les deux.
-
-`ia.csv` reste le journal complet : `stats.py` ne lit que lui, ce qui évite de compter une tâche deux fois. Ne pas additionner les deux fichiers.
 
 ### Définitions
 

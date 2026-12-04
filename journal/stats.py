@@ -1,4 +1,4 @@
-"""Calcule les métriques du journal à partir de journal/ia.csv et de l'historique git.
+"""Calcule les métriques du journal à partir de journal/ia.csv, journal/dfs.csv et de l'historique git.
 
 Usage : python journal/stats.py
 """
@@ -8,7 +8,8 @@ import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
-CSV_PATH = Path(__file__).parent / "ia.csv"
+# One file per author group (DFS members write in dfs.csv); together they form the journal.
+CSV_PATHS = tuple(Path(__file__).parent / name for name in ("ia.csv", "dfs.csv"))
 INFRA_MODULE = "infra-agent"  # mise en place de l'architecture agentique (AGENTS.md, skills, sous-agents)
 CODE_FILE = re.compile(r"\.(py|ts|tsx|js|jsx|sql|css|html|ya?ml)$|Dockerfile$")
 KINDS = ("genere", "retouche", "manuel")
@@ -18,9 +19,19 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
 
 
-def load_rows() -> list[dict]:
-    with CSV_PATH.open(newline="", encoding="utf-8") as f:
+def read_rows(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with path.open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+def load_rows(paths: tuple[Path, ...] = CSV_PATHS) -> list[dict]:
+    """Rows of all journal files. A row copied into a later file is counted only once."""
+    rows: list[dict] = []
+    for path in paths:
+        rows += [r for r in read_rows(path) if r not in rows]
+    return rows
 
 
 def filled(row: dict, key: str) -> bool:
