@@ -14,14 +14,19 @@
 
 ## Backend (MVP)
 
-- [ ] Auth JWT (login, refresh, logout), `get_current_user`, RBAC.
-- [ ] Erreurs communes 403 / 404 / 409.
-- [ ] CRUD du socle : users, rôles, années, semestres, filières, matières, volumes, groupes, inscriptions.
-- [ ] Salles et indisponibilités, disponibilités et préférences des profs.
-- [ ] Séances : création, modification, suppression avec détection de conflits (salle, prof, groupe, capacité), en une transaction.
+- [x] Auth JWT (login, refresh, logout), `get_current_user`, RBAC.
+- [ ] Révocation des tokens en base (en mémoire aujourd'hui : perdue au redémarrage).
+- [x] Erreurs communes 403 / 404 / 409.
+- [x] CRUD du socle : users, rôles, années, semestres, filières, matières, volumes, groupes, inscriptions.
+- [x] Salles et indisponibilités, disponibilités et préférences des profs.
+- [x] Séances : création, modification, suppression avec détection de conflits (salle, prof, groupe, capacité), en une transaction.
 - [ ] Import CSV (salles, groupes, matières, profs).
-- [ ] Vues filtrées : groupe, prof, salle ; semaine, jour.
-- Hors MVP : notes perso, export iCal, notifications, historique des modifications, recherche.
+- [x] Vues filtrées : groupe, prof, salle ; semaine, jour (filtres de `GET /sessions`).
+- [x] Hors MVP, côté API : notes perso, export iCal, notifications (enregistrées, aucun e-mail envoyé), historique d'audit (séances et connexions seulement).
+- [ ] Calendrier des jours fériés (MVP) : table, routes, prise en compte dans les conflits.
+- [ ] Salles spécialisées pour les TP : rien ne dit quel type de salle une séance exige.
+- [ ] Brancher `scheduling/` sur `POST /schedules/generate`.
+- [ ] Reste hors MVP : message d'un étudiant à un professeur, modification d'un créneau par un professeur avec accord, envoi d'e-mails, recherche avancée (prochain cours, prochain examen).
 
 ## Génération (DE)
 
@@ -72,7 +77,7 @@ Algorithmes (`backend/scheduling/`, Python pur) :
   - [ ] Workflow `.github/workflows/deploy.yml` sur push `main` : build de l'image, push sur ghcr, puis en SSH sur le VPS `docker compose pull && docker compose up -d`.
   - [ ] Image construite pour `linux/arm64` : le VPS est en `aarch64` (Oracle Ampere A1), alors que les runners GitHub par défaut sont en x86_64. Prendre le runner `ubuntu-24.04-arm` ou `docker buildx --platform linux/arm64`.
   - [ ] `docker-compose` de production : image ghcr, pas de port Postgres exposé, pas de seed ni de compte de démo, pas de `--reload` ni de code monté. API sur `127.0.0.1:8000` (port libre sur le VPS).
-  - [ ] Préparer le VPS : dossier du projet, `.env` hors GitHub (`POSTGRES_PASSWORD` fort, `CORS_ORIGINS`, plus tard le secret JWT), `docker login ghcr.io` si le package est privé.
+  - [ ] Préparer le VPS : dossier du projet, `.env` hors GitHub (`POSTGRES_PASSWORD` fort, `CORS_ORIGINS`, `JWT_SECRET` aléatoire), `docker login ghcr.io` si le package est privé.
   - [ ] Package ghcr (`ghcr.io/dang2b/...`) public, ou lié au dépôt avec héritage des droits : sinon le `GHCR_PAT` de Thomas ne peut pas le télécharger. À vérifier après le premier push.
   - [ ] Vhost nginx (déjà installé sur l'hôte) vers `127.0.0.1:8000`, nom de domaine, HTTPS.
   - [x] Protection de `main` et `dev` (ruleset GitHub : PR obligatoire, pas de force push ni de suppression), mise en place le 2026-11-06.
