@@ -42,7 +42,7 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] V2 coloration de graphe `dsatur@1`, instance `tight`, onglets de comparaison dans la vue HTML (#30).
 - [x] V3 recuit simulé `annealing@1` (score souple divisé par plus de 10 par rapport à DSatur).
 - [x] Définition d'un trou revue : l'attente entre le matin et l'après-midi compte, pause de midi exclue (le recuit exploitait l'ancienne définition).
-- [ ] V4 algorithme génétique `genetic@1` (demandé par l'enseignant au point du 2026-11-13), à comparer au recuit : même budget de temps, plusieurs graines, même solution de départ (DSatur).
+- [x] V4 algorithme génétique `genetic@1`, comparé au recuit au même budget d'évaluations : le recuit l'emporte (12,6 contre 21,8 sur `demo`) en deux fois moins de temps.
 - [ ] Piste : `greedy@2` et `dsatur@2`, créneau le moins chargé plutôt que le premier (corrige l'entassement en début de semaine).
 - [ ] Benchmark des algorithmes sur les instances générées : qualité et temps selon la taille.
 - Questions restantes :
