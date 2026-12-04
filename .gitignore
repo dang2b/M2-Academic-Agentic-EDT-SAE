@@ -14,3 +14,7 @@ dist/
 
 # Benchmark trial runs; campaigns kept for the report go to rapport/donnees/
 backend/scheduling/results/
+
+# Coverage reports (CI)
+backend/.coverage
+backend/coverage.xml
