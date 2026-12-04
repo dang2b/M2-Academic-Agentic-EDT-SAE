@@ -74,6 +74,22 @@ def test_lunch_is_not_a_gap():
     assert result.short_gaps == 0 and result.long_gap_minutes == 0
 
 
+def test_waiting_from_morning_to_afternoon_is_a_gap_without_lunch():
+    problem = tiny()
+    result = evaluate(problem, solution(
+        at(1, TUE, hm(8, 30), 90, AMPHI),  # ends at 10:00
+        at(3, TUE, hm(15, 30), 60, CLASSROOM),  # TD2 waits 10:00-12:00 and 13:30-15:30
+    ))
+    assert result.long_gap_minutes == 240 and result.short_gaps == 0
+
+
+def test_teaching_minutes_skip_lunch():
+    grid = tiny().grid
+    assert grid.teaching_minutes_between(hm(10), hm(15, 30)) == 240
+    assert grid.teaching_minutes_between(hm(12), hm(13, 30)) == 0
+    assert grid.teaching_minutes_between(hm(11), hm(10)) == 0  # overlapping classes: no gap
+
+
 def test_invalid_placements_are_rejected_not_scored():
     problem = tiny()
     result = evaluate(problem, solution(
