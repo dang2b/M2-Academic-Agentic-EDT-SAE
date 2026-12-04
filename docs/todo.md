@@ -62,7 +62,9 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 
 ## Qualité, CI, déploiement
 
-- [ ] CI GitHub Actions : pytest et couverture, radon, SonarQube Cloud (voir `metriques.md`), pip-audit.
+- [x] CI GitHub Actions (`.github/workflows/ci.yml`) : pytest et couverture (98 %), complexité radon bloquante, SonarQube Cloud.
+- [ ] Compléter la CI : bandit, pip-audit, gitleaks (vulnérabilités et secrets exposés).
+- [ ] Rendre la CI obligatoire avant fusion (ruleset de `main` et `dev`, admin : Daniel).
 - [ ] SonarQube Cloud : dette, duplication, couverture (#34).
 - [ ] Déploiement (CD sur push `main`) :
   - [x] Secrets du dépôt : `GHCR_USERNAME`, `GHCR_PAT`, `SERVER_IP`, `SERVER_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`. Testés le 2026-11-05 par un workflow temporaire (connexion ghcr et SSH en vérification stricte).
