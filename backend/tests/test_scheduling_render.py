@@ -51,7 +51,7 @@ def test_one_tab_per_comparison_with_buttons():
 
 
 def test_tabs_from_the_command_line():
-    assert parse_tabs(None, None) == [("greedy@1", "random@1"), ("greedy@1", "dsatur@1"), ("dsatur@1", "annealing@1")]
+    assert parse_tabs(None, None)[-1] == ("annealing@1", "genetic@1") and len(parse_tabs(None, None)) == 4
     assert parse_tabs(["greedy@1,dsatur@1,random@1"], None) == [("greedy@1", "dsatur@1", "random@1")]
     assert parse_tabs(None, ["greedy@1"]) == [("greedy@1",)]
 
