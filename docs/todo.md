@@ -70,8 +70,9 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] CI GitHub Actions (`.github/workflows/ci.yml`) : pytest et couverture (98 %), complexité radon bloquante, SonarQube Cloud.
 - [x] Rapports de sécurité en CI, non bloquants (artefact `reports`) : bandit, pip-audit, gitleaks. Au 2026-12-04 : aucune faille dans les dépendances, aucun secret dans les 113 commits, 9 alertes bandit de gravité faible, toutes relues comme faux positifs (module `random` utilisé pour les heuristiques, appel fixe à `git` dans le banc).
 - [ ] Rendre bandit, pip-audit et gitleaks bloquants une fois les faux positifs traités.
-- [ ] Rendre la CI obligatoire avant fusion (ruleset de `main` et `dev`, admin : Daniel).
-- [ ] SonarQube Cloud : dette, duplication, couverture (#34).
+- [x] CI obligatoire avant fusion : contrôle `backend` requis dans le ruleset de `main` et `dev` (2026-12-04).
+- [x] SonarQube Cloud branché en CI sur chaque PR (secret `SONAR_TOKEN`, analyse automatique désactivée, action v6), avec la couverture de pytest (#34).
+- [ ] Relever les indicateurs SonarQube pour le rapport (SQALE index, debt ratio, note A à E, duplication, complexité cognitive), et décider d'un seuil de qualité avant de rendre l'analyse bloquante.
 - [ ] Déploiement (CD sur push `main`) :
   - [x] Secrets du dépôt : `GHCR_USERNAME`, `GHCR_PAT`, `SERVER_IP`, `SERVER_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`. Testés le 2026-11-05 par un workflow temporaire (connexion ghcr et SSH en vérification stricte).
   - [ ] Workflow `.github/workflows/deploy.yml` sur push `main` : build de l'image, push sur ghcr, puis en SSH sur le VPS `docker compose pull && docker compose up -d`.
@@ -89,7 +90,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 
 - [ ] Une ligne de journal par tâche, avec l'estimation notée **avant** de commencer.
 - [ ] Questionnaire de la partie IV de `metriques.md` (plaisir, apprentissage, collaboration, relation à l'IA), échelle à 7 points : le rédiger, décider quand le faire passer, et le faire remplir aussi au groupe 2.
-- [ ] Script des métriques de PR de la partie II (première soumission acceptée, taux de rejet, PR mergées par sprint, taille), depuis l'API GitHub.
+- [x] Script des métriques de la partie II, lancé à chaque CI : `journal/repo_stats.py` (#45). Lignes, fichiers par module, orphelins, tests unitaires et d'intégration, PR fusionnées par semaine, taille des PR, taux de rejet, première soumission acceptée.
+- [ ] Regrouper les PR par sprint plutôt que par semaine, une fois les sprints définis.
 - [ ] Tests qui passent du premier coup : à lire dans le premier passage de la CI, une fois la CI en place.
 - [ ] `tokens.py` pour les autres outils, dont OpenCode (#8).
 - [ ] Formaliser l'architecture agentique (`rapport/architecture-agentique.typ`) :

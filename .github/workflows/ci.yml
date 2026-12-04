@@ -65,6 +65,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: "Repository and pull request metrics (journal/repo_stats.py)"
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python ../journal/repo_stats.py -o repo-stats.json
+
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -74,10 +80,11 @@ jobs:
             backend/coverage.xml
             backend/bandit.json
             backend/pip-audit.json
+            backend/repo-stats.json
           if-no-files-found: ignore
 
       - name: SonarQube Cloud
         if: env.SONAR_TOKEN != ''  # skipped until the SONAR_TOKEN secret is set
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v6  # v5 has a known vulnerability
         with:
           projectBaseDir: backend

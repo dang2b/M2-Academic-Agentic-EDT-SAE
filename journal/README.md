@@ -114,4 +114,13 @@ python journal/stats.py
 
 Les métriques sont aussi regroupées par usage des sous-agents (`avec`, `sans`, `?` si non renseigné) et par `modele_sous_agents`, avec la part des sous-agents dans la sortie et dans le coût (`part_sortie_sous_agents`, `part_cout_sous_agents`).
 
-Les métriques 5 à 8 (défauts, dette, couverture/mutation, complexité/duplication) viendront de la CI, pas de ce journal.
+## 4. Métriques du dépôt et des PR
+
+```bash
+python journal/repo_stats.py               # résumé à l'écran
+python journal/repo_stats.py -o stats.json # et le détail en JSON
+```
+
+Mesurées sans aucune saisie (partie II de `docs/metriques.md`) : fichiers source et lignes par module, tests unitaires et d'intégration (un test qui utilise la base ou l'API est d'intégration), modules Python jamais importés, profondeur d'arborescence ; PR fusionnées et rejetées par semaine (pas encore de sprints), taille des PR, taux de première soumission acceptée (PR fusionnée sans commit poussé après son ouverture). La CI lance ce script à chaque run et range `repo-stats.json` dans l'artefact `reports`. En local, sans `GITHUB_TOKEN`, l'API GitHub limite à 60 requêtes par heure.
+
+La couverture, la complexité, les vulnérabilités, les secrets exposés et la dette technique (SonarQube Cloud) viennent de la CI, pas de ce journal.
