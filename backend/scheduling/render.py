@@ -153,8 +153,10 @@ def select_groups(problem: Problem, wanted: list[str] | None, max_groups: int) -
     return [g.id for g in _spread(leaves, max_groups)]
 
 
-DEFAULT_TABS = (("greedy@1", "random@1"), ("greedy@1", "dsatur@1"))
-DISPLAY_NAMES = {"greedy": "Glouton", "random": "Hasard", "dsatur": "DSatur"}
+DEFAULT_TABS = (
+    ("greedy@1", "random@1"), ("greedy@1", "dsatur@1"), ("dsatur@1", "annealing@1"), ("annealing@1", "genetic@1")
+)
+DISPLAY_NAMES = {"greedy": "Glouton", "random": "Hasard", "dsatur": "DSatur", "annealing": "Recuit", "genetic": "Génétique"}
 
 TABS_CSS = """
 .tabs { display: flex; gap: 8px; margin: 0 0 16px; }
@@ -229,7 +231,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-i", "--instance", default="tiny", help="name in scheduling/instances/")
     parser.add_argument("-c", "--compare", nargs="+", metavar="A,B",
-                        help="one tab per comma-separated list (default: greedy@1,random@1 greedy@1,dsatur@1)")
+                        help="one tab per comma-separated list (default: greedy/random, greedy/dsatur, dsatur/annealing, annealing/genetic)")
     parser.add_argument("-a", "--algorithms", nargs="+", choices=sorted(ALGORITHMS), help="a single tab with these")
     parser.add_argument("--seed", type=int, default=0, help="seed for non-deterministic algorithms")
     parser.add_argument("-g", "--groups", nargs="+", help="finest groups to show, by name or id (default: 2 of them)")

@@ -73,6 +73,14 @@ def evaluate(problem: Problem, solution: Solution, weights: Weights = Weights())
     return result
 
 
+def soft_evaluation(problem: Problem, placements: list[Placement], weights: Weights = Weights()) -> Evaluation:
+    """Soft score only, for algorithms that never break a hard constraint (no hard checks: faster)."""
+    result = Evaluation(weights=weights)
+    _score_gaps_and_balance(problem, placements, result)
+    result.preference_misses = _preference_misses(problem, placements)
+    return result
+
+
 def _valid(problem: Problem, p: Placement) -> bool:
     session = problem.sessions_by_id.get(p.session_id)
     return (
@@ -155,12 +163,14 @@ def _score_gaps_and_balance(problem: Problem, placements: list[Placement], resul
 
 
 def _gaps(problem: Problem, day_classes: list[Placement]) -> list[int]:
-    """Free time between consecutive classes of the same half-day; lunch is not a gap."""
-    return [
-        b.start_min - a.end_min
-        for a, b in zip(day_classes, day_classes[1:])
-        if b.start_min > a.end_min and problem.grid.half_day(a.start_min) == problem.grid.half_day(b.start_min)
-    ]
+    """Waiting time between consecutive classes of a day, in teaching time only.
+
+    Waiting from the morning to the afternoon is a gap too, but lunch is not counted, since no
+    class can fill it: a class ending at 10:00 then one at 15:30 make a 4 h gap (10:00-12:00 and
+    13:30-15:30); a class ending at 12:00 then one at 13:30 make none.
+    """
+    gaps = [problem.grid.teaching_minutes_between(a.end_min, b.start_min) for a, b in zip(day_classes, day_classes[1:])]
+    return [g for g in gaps if g > 0]
 
 
 def _preference_misses(problem: Problem, placements: list[Placement]) -> int:

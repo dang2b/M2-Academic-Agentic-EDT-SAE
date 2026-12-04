@@ -26,7 +26,7 @@
   [Salle], [une salle n'accueille qu'un cours à la fois, assez grande et du bon type (salle de TP)], [—],
   [Indisponibilités], [prof ou salle indisponible], [—],
   table.cell(colspan: 3)[*Souples* : mesurées par un score, à minimiser],
-  [Trou], [temps libre entre deux cours d'une même demi-journée, vu par chaque groupe le plus fin avec les cours de ses groupes parents ; la pause de midi n'en est pas un], [1 si < 1 h, sinon 3 / h],
+  [Trou], [attente entre deux cours d'une même journée, vue par chaque groupe le plus fin avec les cours de ses groupes parents. L'attente entre le matin et l'après-midi compte, mais pas la pause de midi, qu'aucun cours ne peut remplir : fin à 10 h puis reprise à 15 h 30 = 4 h de trou], [1 si < 1 h, sinon 3 / h],
   [Préférence], [cours d'un prof en dehors de ses jours ou demi-journées préférés], [1],
   [Équilibre], [écart entre les heures de cours d'un jour et la moyenne de la semaine], [1 / h],
 )
@@ -53,7 +53,8 @@ Commande : `python -m scheduling.benchmark` (depuis `backend/`).
   [`random@1` \ (référence)], [Heure et salle tirées au hasard pour chaque séance, sans aucune contrainte. Sert de plancher à battre.], [$O(n)$], [Presque jamais valide.],
   [`greedy@1`], [Séances les plus contraintes d'abord (moins de salles possibles, puis plus de conflits, puis plus longues) ; chacune prend le premier créneau libre de la semaine et la plus petite salle qui convient ; aucun retour arrière.], [$O(n log n)$ pour le tri, puis $O(n dot S dot (R + n))$ au pire ($S$ débuts possibles, $R$ salles)], [Ne revient jamais sur un choix : peut laisser des séances non placées alors qu'une solution existe. Remplit le début de semaine en premier.],
   [`dsatur@1`], [Coloration de graphe DSatur adaptée : la séance qui a le *moins de placements encore possibles* (créneau + salle libre) passe en premier, et ce classement est *recalculé après chaque placement*. Elle prend ensuite le premier créneau libre, comme le glouton : seule la règle d'ordre change.], [$O(n^2 dot S dot (R + n))$ au pire, soit environ $n$ fois le glouton], [Plus lent (≈ 100 fois sur 34 séances). Remplit toujours le début de semaine en premier.],
-  [`annealing@1` \ _à venir_], [Recuit simulé à partir de la solution DSatur, pour réduire les trous et le déséquilibre.], [$O("itérations" times "coût d'un mouvement")$], [—],
+  [`annealing@1`], [Recuit simulé à partir de la solution DSatur. *Mouvement* : une séance tirée au hasard est déplacée vers un autre créneau où elle tient (profs, groupes, salle libres), donc aucune contrainte dure n'est jamais cassée. *Coût* : score souple + 100 par séance non placée. *Acceptation* (Metropolis) : un mouvement qui améliore est gardé ; un mouvement qui dégrade de $Delta$ est gardé avec la probabilité $e^(-Delta \/ T)$. *Refroidissement* géométrique de $T_0$ à $T_0 dot 10^(-3)$ en 10 000 itérations, $T_0$ calibré pour accepter une dégradation moyenne une fois sur deux au départ. La meilleure solution vue est rendue.], [$O("itérations" times (S dot (R + n) + G dot n))$], [Résultat aléatoire (dépend de la graine). Environ 2 s par exécution. Exploite les failles du score (voir ci-dessous).],
+  [`genetic@1`], [Algorithme génétique. *Population* : 30 emplois du temps valides (DSatur, et 29 copies brouillées par 30 déplacements aléatoires). *Sélection* par tournoi de 3. *Croisement* : chaque séance, dans un ordre aléatoire, prend le créneau et la salle du parent A ou du parent B (pile ou face) ; si la place est déjà prise dans l'enfant, celle de l'autre parent ; sinon une place libre au hasard. L'enfant est donc toujours valide. *Mutation* : 2 déplacements aléatoires, comme le recuit. *Élitisme* : les 2 meilleurs sont gardés. Budget : 30 × 300 générations ≈ 9 000 évaluations, comparable au recuit.], [$O("générations" times "population" times (n dot S dot (R + n) + G dot n))$], [Environ 2 fois plus lent que le recuit (croisements et réparations). Résultat plus dispersé selon la graine.],
 )
 
 == Exemple : le glouton sur la petite instance
@@ -78,15 +79,21 @@ Toutes les contraintes dures sont respectées et il n'y a aucun trou, mais *tout
 #table(
   columns: (auto, auto, auto, auto, auto, auto, auto),
   [Instance], [Algorithme], [Exécutions], [Valides], [Violations], [Non placées], [Score souple],
-  [`tiny`], [`random@1`], [5], [0 %], [2,8], [0], [9,68 ± 1,47],
-  [`tiny`], [`greedy@1`], [1], [100 %], [0], [0], [11,20],
-  [`tiny`], [`dsatur@1`], [1], [100 %], [0], [0], [11,20],
-  [`demo`], [`random@1`], [5], [0 %], [46,6], [0], [62,50 ± 12,78],
-  [`demo`], [`greedy@1`], [1], [100 %], [0], [0], [92,60],
-  [`demo`], [`dsatur@1`], [1], [100 %], [0], [0], [90,20],
-  [`tight`], [`random@1`], [5], [0 %], [56,8], [0], [62,50 ± 12,78],
-  [`tight`], [`greedy@1`], [1], [0 %], [0], [*7*], [78,50],
-  [`tight`], [`dsatur@1`], [1], [100 %], [0], [*0*], [73,40],
+  [`tiny`], [`random@1`], [5], [0 %], [2,8], [0], [11,18 ± 3,52],
+  [`tiny`], [`greedy@1`], [1], [100 %], [0], [0], [22,70],
+  [`tiny`], [`dsatur@1`], [1], [100 %], [0], [0], [18,20],
+  [`tiny`], [`annealing@1`], [5], [100 %], [0], [0], [6,60 ± 0],
+  [`tiny`], [`genetic@1`], [5], [100 %], [0], [0], [6,60 ± 0],
+  [`demo`], [`random@1`], [5], [0 %], [46,6], [0], [153,10 ± 48,86],
+  [`demo`], [`greedy@1`], [1], [100 %], [0], [0], [132,60],
+  [`demo`], [`dsatur@1`], [1], [100 %], [0], [0], [140,20],
+  [`demo`], [`annealing@1`], [5], [100 %], [0], [0], [*12,60 ± 1,30*],
+  [`demo`], [`genetic@1`], [5], [100 %], [0], [0], [21,76 ± 4,90],
+  [`tight`], [`random@1`], [5], [0 %], [56,8], [0], [153,10 ± 48,86],
+  [`tight`], [`greedy@1`], [1], [0 %], [0], [*7*], [127,00],
+  [`tight`], [`dsatur@1`], [1], [100 %], [0], [*0*], [124,90],
+  [`tight`], [`annealing@1`], [5], [100 %], [0], [0], [*26,66 ± 3,99*],
+  [`tight`], [`genetic@1`], [5], [100 %], [0], [0], [34,26 ± 4,65],
 )
 
 Instances : `demo` est une semaine réaliste d'une promo de L3 (34 séances, 7 profs, 6 salles) ; `tight` est la même semaine avec moins de ressources (une seule salle de TD et un seul labo, Robert disponible seulement le lundi et le vendredi, Petit, Bernard et Leroy absents un ou deux jours).
@@ -94,11 +101,16 @@ Instances : `demo` est une semaine réaliste d'une promo de L3 (34 séances, 7 p
 - Sur les instances faciles, glouton et DSatur placent tout ; le hasard obtient un meilleur score souple parce qu'il étale les cours, mais ses solutions sont invalides.
 - Sur `tight`, *le glouton laisse 7 séances de côté* (les 6 TP Réseaux de Robert et un TP de bases de données) : son ordre, fixé au départ, ne voit pas que Robert ne vient que deux jours, et le labo est déjà pris quand vient le tour de ses TP. *DSatur les place toutes*, parce qu'il traite toujours d'abord la séance qui a le moins d'options.
 - Ce gain se paie en temps de calcul (0,35 s contre 0,003 s), négligeable ici mais à surveiller sur de grandes instances.
+- *Le recuit divise le score souple par 5 à 10* (140,2 → 12,6 sur `demo`, 124,9 → 26,7 sur `tight`) en restant valide : il répartit les cours sur la semaine et ne laisse *aucun trou*, en collant les cours de part et d'autre de la pause de midi. Il coûte environ 2 s par exécution, et son résultat varie selon la graine (écart-type de 1,3 à 4,0 points).
+- *Une limite révélée puis corrigée* : avec la première définition, un trou n'était compté qu'à l'intérieur d'une demi-journée. Le recuit, qui optimise exactement le score qu'on lui donne, produisait alors des journées « cours à 8 h 30, puis rien jusqu'à 15 h 30 » non pénalisées. L'attente entre le matin et l'après-midi compte désormais (pause de midi exclue). Avant la correction, le recuit obtenait 8,0 sur `demo` ; après, 12,6 : il garde 0 trou mais doit accepter un peu plus de déséquilibre.
+- La nouvelle définition pèse surtout sur le glouton et DSatur (environ +40 points), qui ne cherchent pas à éviter les trous. Sur `demo`, le glouton passe même devant DSatur (132,6 contre 140,2) : leur ordre sur le score souple est un effet de bord, ni l'un ni l'autre ne l'optimisant.
+- *Recuit contre génétique* (même solution de départ, budget d'environ 10 000 évaluations chacun, 5 graines) : le recuit l'emporte sur `demo` (12,6 contre 21,8) et sur `tight` (26,7 contre 34,3), en deux fois moins de temps (environ 2 s contre 4,5 s), avec moins de dispersion. Sur `tiny`, les deux trouvent la même solution. Explication probable : le croisement mélange deux emplois du temps place par place, et une séance déplacée vers le créneau de l'autre parent casse souvent l'organisation des journées qui donnait un bon score ; une bonne partie de chaque génération sert donc à réparer plutôt qu'à améliorer. Le recuit, lui, consacre chaque évaluation à un petit ajustement d'une seule solution.
 
 Les jeux de données de tailles croissantes viendront du générateur.
 
 = Questions ouvertes
 
 - Le poids de l'équilibre (8,4 points pour le glouton sur `tiny`) risque d'écraser celui des trous sur de petites semaines : à revoir avec les résultats sur les grandes instances.
+- Le génétique ferait-il mieux avec un croisement qui respecte la structure (échanger des journées entières, ou tout l'emploi du temps d'un groupe, plutôt que des séances isolées), une population plus grande ou plus de générations ? Ce serait `genetic@2`, à comparer au même budget.
 - Glouton et DSatur entassent les cours en début de semaine. Choisir le créneau le moins chargé plutôt que le premier corrigerait-il le déséquilibre ? Ce serait `greedy@2` et `dsatur@2`.
 - Écart avec le plan initial : DSatur devait attribuer les salles après coup, créneau par créneau. Avec des cours de 1 h et 1 h 30 qui se chevauchent partiellement, la salle est choisie en même temps que le créneau.

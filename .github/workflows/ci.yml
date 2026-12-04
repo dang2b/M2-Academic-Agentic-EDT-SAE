@@ -1,0 +1,89 @@
+# Tests, coverage, complexity, security reports and SonarQube Cloud on every PR and push to dev/main.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sae
+          POSTGRES_PASSWORD: sae
+          POSTGRES_DB: sae
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sae -d sae"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://sae:sae@localhost:5432/sae
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}  # empty until the secret is set
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history: SonarQube attributes new code to PRs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+
+      - name: Tests and coverage
+        run: pytest --cov=. --cov-report=xml:coverage.xml --cov-report=term
+
+      - name: "Cyclomatic complexity: no function above 10 (AGENTS.md), i.e. radon grade C or worse"
+        run: |
+          out=$(radon cc -n C -s -e "tests/*,migrations/*" .)
+          if [ -n "$out" ]; then echo "$out"; echo "::error::Functions above complexity 10, split them"; exit 1; fi
+          radon cc -a -s -e "tests/*,migrations/*" . | tail -1
+
+      # Security reports, not blocking yet: results are uploaded as artifacts for the metrics.
+      - name: "Bandit: vulnerabilities in our code"
+        continue-on-error: true
+        run: |
+          bandit -r . -x ./tests,./migrations -f json -o bandit.json || true
+          bandit -q -r . -x ./tests,./migrations || true
+
+      - name: "pip-audit: known vulnerabilities in dependencies"
+        continue-on-error: true
+        run: pip-audit -r requirements.txt -r requirements-dev.txt -f json -o pip-audit.json && pip-audit -r requirements.txt -r requirements-dev.txt
+
+      - name: "Gitleaks: secrets committed in the git history"
+        continue-on-error: true
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: "Repository and pull request metrics (journal/repo_stats.py)"
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python ../journal/repo_stats.py -o repo-stats.json
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            backend/coverage.xml
+            backend/bandit.json
+            backend/pip-audit.json
+            backend/repo-stats.json
+          if-no-files-found: ignore
+
+      - name: SonarQube Cloud
+        if: env.SONAR_TOKEN != ''  # skipped until the SONAR_TOKEN secret is set
+        uses: SonarSource/sonarqube-scan-action@v6  # v5 has a known vulnerability
+        with:
+          projectBaseDir: backend

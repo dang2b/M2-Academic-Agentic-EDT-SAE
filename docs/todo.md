@@ -39,10 +39,12 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] Évaluateur commun : contraintes dures par type, séances non placées, score souple (#17).
 - [x] Banc de comparaison : interface commune, `random@1` comme référence, résultats en CSV (#17).
 - [x] V1 glouton `greedy@1` (#23).
-- [ ] V2 coloration de graphe `dsatur@1`.
-- [ ] V3 recuit simulé `annealing@1`.
-- [ ] Piste : `greedy@2`, créneau le moins chargé plutôt que le premier (corrige le déséquilibre de la V1).
-- [ ] Benchmark M9 sur les instances générées : qualité et temps selon la taille.
+- [x] V2 coloration de graphe `dsatur@1`, instance `tight`, onglets de comparaison dans la vue HTML (#30).
+- [x] V3 recuit simulé `annealing@1` (score souple divisé par plus de 10 par rapport à DSatur).
+- [x] Définition d'un trou revue : l'attente entre le matin et l'après-midi compte, pause de midi exclue (le recuit exploitait l'ancienne définition).
+- [x] V4 algorithme génétique `genetic@1`, comparé au recuit au même budget d'évaluations : le recuit l'emporte (12,6 contre 21,8 sur `demo`) en deux fois moins de temps.
+- [ ] Piste : `greedy@2` et `dsatur@2`, créneau le moins chargé plutôt que le premier (corrige l'entassement en début de semaine).
+- [ ] Benchmark des algorithmes sur les instances générées : qualité et temps selon la taille.
 - Questions restantes :
   - Examens, rattrapages, changements en cours de semestre : générés ou saisis à la main ?
   - Correction manuelle après génération : comment garantir qu'elle ne casse pas les contraintes ?
@@ -60,8 +62,15 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 
 ## Qualité, CI, déploiement
 
-- [ ] CI GitHub Actions : pytest et couverture, radon, mutmut, bandit, pip-audit (voir `metriques.md`).
-- [ ] SonarCloud : dette, duplication, code IA comparé au code manuel.
+- [x] CI GitHub Actions (`.github/workflows/ci.yml`) : pytest et couverture (98 %), complexité radon bloquante, SonarQube Cloud.
+- [x] Rapports de sécurité en CI, non bloquants (artefact `reports`) : bandit, pip-audit, gitleaks. Au 2026-12-04 : aucune faille dans les dépendances, aucun secret dans les 113 commits, 9 alertes bandit de gravité faible, toutes relues comme faux positifs (module `random` utilisé pour les heuristiques, appel fixe à `git` dans le banc).
+- [ ] Rendre bandit, pip-audit et gitleaks bloquants une fois les faux positifs traités.
+- [x] CI obligatoire avant fusion : contrôle `backend` requis dans le ruleset de `main` et `dev` (2026-12-04).
+- [x] SonarQube Cloud branché en CI sur chaque PR (secret `SONAR_TOKEN`, analyse automatique désactivée, action v6), avec la couverture de pytest (#34).
+- [x] Premier relevé SonarQube (2026-12-04), outillé par `journal/sonar_stats.py` : dette 0 min (note A), duplication 0 %, couverture 97,7 %, sécurité D (4 alertes sur le `Dockerfile`). Détail dans `docs/metriques.md` et `rapport/donnees/`.
+- [ ] Dans SonarQube Cloud, renommer la branche principale `main` en `dev` (Administration → Branches and Pull Requests) : l'offre gratuite n'analyse que la branche principale et les PR, et le tableau de bord doit suivre `dev` (admin : Daniel).
+- [ ] Corriger les 4 alertes de sécurité du `Dockerfile` avant le déploiement : utilisateur non `root`, copie explicite des fichiers utiles, dépendances verrouillées, `--only-binary`.
+- [ ] Décider d'un seuil de qualité avant de rendre l'analyse SonarQube bloquante.
 - [ ] Déploiement (CD sur push `main`) :
   - [x] Secrets du dépôt : `GHCR_USERNAME`, `GHCR_PAT`, `SERVER_IP`, `SERVER_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`. Testés le 2026-11-05 par un workflow temporaire (connexion ghcr et SSH en vérification stricte).
   - [ ] Workflow `.github/workflows/deploy.yml` sur push `main` : build de l'image, push sur ghcr, puis en SSH sur le VPS `docker compose pull && docker compose up -d`.
@@ -73,11 +82,15 @@ Algorithmes (`backend/scheduling/`, Python pur) :
   - [x] Protection de `main` et `dev` (ruleset GitHub : PR obligatoire, pas de force push ni de suppression), mise en place le 2026-11-06.
   - [ ] Tests obligatoires avant le déploiement.
   - [ ] Sauvegardes de la base (`pg_dump` planifié).
-- [ ] Tests e2e, charge (k6/locust), Lighthouse, questionnaire SUS.
+- [ ] Tests e2e.
 
 ## Mesure et architecture agentique
 
 - [ ] Une ligne de journal par tâche, avec l'estimation notée **avant** de commencer.
+- [ ] Questionnaire de la partie IV de `metriques.md` (plaisir, apprentissage, collaboration, relation à l'IA), échelle à 7 points : le rédiger, décider quand le faire passer, et le faire remplir aussi au groupe 2.
+- [x] Script des métriques de la partie II, lancé à chaque CI : `journal/repo_stats.py` (#45). Lignes, fichiers par module, orphelins, tests unitaires et d'intégration, PR fusionnées par semaine, taille des PR, taux de rejet, première soumission acceptée.
+- [ ] Regrouper les PR par sprint plutôt que par semaine, une fois les sprints définis.
+- [ ] Tests qui passent du premier coup : à lire dans le premier passage de la CI, une fois la CI en place.
 - [ ] `tokens.py` pour les autres outils, dont OpenCode (#8).
 - [ ] Formaliser l'architecture agentique (`rapport/architecture-agentique.typ`) :
   - [x] socle commun, configurations de Daniel (#16) et de Thomas (#20) ;

@@ -1,0 +1,6 @@
+[run]
+# Paths relative to backend/, where SonarQube Cloud runs (projectBaseDir)
+relative_files = True
+omit =
+    tests/*
+    migrations/*

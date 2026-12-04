@@ -4,14 +4,18 @@ Fork du starter commun aux 4 groupes : SIS/ERP éducatif, sous-projet B (emplois
 
 ## Fin de tâche : la ligne du journal IA
 
-Le journal est une donnée centrale du rapport : une tâche n'est pas terminée tant que sa ligne n'est pas dans `journal/ia.csv`. C'est à l'agent d'y penser, sans attendre qu'on le lui demande :
+Le journal est une donnée centrale du rapport : une tâche n'est pas terminée tant que sa ligne n'est pas dans le journal : `journal/dfs.csv` pour les membres DFS (Clément, Simon, Thibaut), `journal/ia.csv` pour les autres. C'est à l'agent d'y penser, sans attendre qu'on le lui demande :
 
 1. Au début d'une tâche, noter l'heure (`date "+%Y-%m-%d %H:%M"`).
 2. Une fois la tâche finie (PR ouverte, ou dernier commit poussé s'il n'y a pas de PR), **avant d'annoncer la fin**, lancer `python journal/tokens.py --since "<heure de début>"`.
-3. Ajouter la ligne en fin de fichier, au format de `journal/README.md`, **sans attendre de validation** : colonnes recopiées de `tokens.py`, `temps_reel_min` compris (sa valeur `duree_min`, sans la remettre en doute) ; `interventions` comptées d'après la conversation, avec les messages comptés résumés dans `commentaire`. Ce que l'agent ne peut pas savoir (`estimation_min`, `temps_revue_min`) reste vide, jamais inventé : l'humain complète ou corrige après.
+3. Ajouter la ligne en fin du fichier de l'auteur (`dfs.csv` ou `ia.csv`), au format de `journal/README.md`, **sans attendre de validation** : colonnes recopiées de `tokens.py`, `temps_reel_min` compris (sa valeur `duree_min`, sans la remettre en doute) ; `interventions` comptées d'après la conversation, avec les messages comptés résumés dans `commentaire`. Ce que l'agent ne peut pas savoir (`estimation_min`, `temps_revue_min`) reste vide, jamais inventé : l'humain complète ou corrige après.
 4. La commiter sur la branche de la tâche (`docs(journal): ...`, sans trailer) et la pousser sur la PR.
 
 Si une nouvelle tâche commence dans la même conversation, faire d'abord la ligne de la précédente. Module `infra-agent` pour le travail sur l'architecture agentique elle-même.
+
+### Deux fichiers : `journal/ia.csv` et `journal/dfs.csv`
+
+Le fichier dépend de l'**auteur** de la tâche, quel que soit son module : `dfs.csv` pour les membres DFS, `ia.csv` pour les autres. Les deux ont les mêmes colonnes. Une tâche n'a **qu'une ligne, dans un seul fichier**, sans copie dans l'autre ; le journal complet est la réunion des deux, que lit `journal/stats.py`.
 
 ## Commandes
 
@@ -24,10 +28,12 @@ docker compose down -v                    # SUPPRIME les données ; la base est 
 typst compile rapport/<fichier>.typ       # documents pour l'enseignant
 python journal/tokens.py --since "AAAA-MM-JJ HH:MM"   # tours/tokens/coût d'une tâche
 python journal/stats.py                   # agrégation du journal et des trailers
+python journal/repo_stats.py              # métriques du dépôt et des PR (fichiers, lignes, tests, orphelins, PR)
+python journal/sonar_stats.py             # dette technique depuis SonarQube Cloud (SQALE, duplication, sécurité)
 ```
 
 - Pour ajouter une dépendance Python : l'ajouter dans `backend/requirements.txt` (`requirements-dev.txt` pour un outil de test), puis `docker compose up --build`.
-- Pas encore de CI. Cible : GitHub Actions (pytest, couverture, mutmut, radon).
+- CI GitHub Actions (`.github/workflows/ci.yml`) sur chaque PR et push vers `dev` et `main` : pytest avec couverture sur un PostgreSQL 16, complexité radon (échoue au-delà de 10), rapports de sécurité non bloquants (bandit, pip-audit, gitleaks, en artefacts), puis SonarQube Cloud (SQALE) si le secret `SONAR_TOKEN` existe.
 
 ## Stack
 
@@ -66,7 +72,7 @@ FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, py
 | Cadrage de l'enseignant | `docs/document_cadrage_M2_2026_2027_projet_SAE.md` |
 | Plan complet des 4 groupes | `docs/Plan_Projet_M2.md` : images base64, **lire par plage de lignes** (groupe 3 : l. 247-483) |
 | Métriques et rétrospectives | `docs/metriques.md`, `docs/retros/sprint-N.md` |
-| Journal IA et trailers | `journal/README.md` |
+| Journal IA (`ia.csv`, `dfs.csv`) et trailers | `journal/README.md` |
 
 ## Règles
 
@@ -81,7 +87,7 @@ FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, py
   - chaque route vérifie le JWT et le rôle requis (RBAC), et un utilisateur n'accède qu'à ses propres données (notes, préférences, disponibilités) ;
   - entrées validées par des modèles Pydantic, imports CSV compris ;
   - mots de passe hachés en bcrypt ; aucun secret, token ou mot de passe dans le code, les logs ou les réponses d'API.
-- Une ligne par tâche dans `journal/ia.csv`, proposée par l'agent dès la fin de la tâche (voir « Fin de tâche » en haut de ce fichier).
+- Une ligne par tâche dans `journal/dfs.csv` (membres DFS) ou `journal/ia.csv` (autres), proposée par l'agent dès la fin de la tâche (voir « Fin de tâche » en haut de ce fichier).
 - Les scripts de `journal/` doivent tolérer les données manquantes : les conventions ne sont pas suivies par tout le monde, et une partie de l'équipe n'a pas Claude Code.
 - Documents pour l'enseignant : dans `rapport/`, en Typst, avec le gabarit `rapport/template.typ` et la bibliographie `rapport/refs.bib` (IEEE). Chaque source est vérifiée, jamais inventée. L'enseignant note le recul critique plus que le résultat, et le rapport compare deux manières d'utiliser l'IA (classique et agentique), pas l'humain contre l'IA.
 
@@ -105,6 +111,6 @@ FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, py
 ## Équipe
 
 - DFS : Clément (référent API), Simon, Thibaut. Auth, API, front.
-- DE : Daniel (référent Data), Thomas. BDD, import CSV, génération des emplois du temps, générateur de jeux de données (sert aussi au benchmark M9).
+- DE : Daniel (référent Data), Thomas. BDD, import CSV, génération des emplois du temps, générateur de jeux de données (sert aussi au benchmark des algorithmes).
 
 Un référent coordonne, mais il n'est pas le seul à toucher à son domaine. Les validations du changelog se font entre ces personnes.
