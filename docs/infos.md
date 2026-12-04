@@ -25,6 +25,26 @@
 | **Volumes horaires** | `GET/POST /subjects/{id}/volumes`<br>`PUT/DELETE /subject-volumes/{id}` | Gestion des volumes horaires par matière |
 | **Groupes** | `GET/POST /groups`<br>`GET/PUT/DELETE /groups/{id}`<br>`GET/POST/DELETE /groups/{id}/students` | Gestion des groupes d'étudiants |
 
+### Socle commun EDT
+
+| Catégorie | Endpoints | Description |
+| :--- | :--- | :--- |
+| **Salles** | `GET/POST /rooms`<br>`GET/PUT/DELETE /rooms/{id}` | Salles de cours (filtres : `room_type`, `building`, `min_capacity`, `equipment_id`, `q`) |
+| **Équipements** | `GET/POST /equipments`<br>`GET/PUT/DELETE /equipments/{id}` | Catalogue des équipements |
+| **Équipements des salles** | `GET/POST /rooms/{id}/equipments`<br>`PUT/DELETE /rooms/{id}/equipments/{equipment_id}` | Matériel affecté aux salles |
+| **Indisponibilités salles** | `GET/POST /rooms/{id}/unavailabilities`<br>`DELETE /room-unavailabilities/{id}` | Maintenance, travaux, etc. |
+| **Indisponibilités utilisateurs** | `GET/POST /users/{id}/unavailabilities`<br>`DELETE /user-unavailabilities/{id}` | Les siennes, ou toutes pour ADMIN et MANAGER |
+| **Préférences enseignants** | `GET/POST /teachers/{id}/preferences`<br>`PUT/DELETE /teacher-preferences/{id}` | Préférences horaires des enseignants |
+| **Séances (EDT)** | `GET/POST /sessions`<br>`GET/PUT/DELETE /sessions/{id}` | Consultation filtrée, écriture avec détection de conflits (409) et audit |
+| **Créneaux disponibles** | `GET /sessions/{id}/available-slots` | Créneaux et salles libres, pour griser les emplacements en conflit sur le front |
+| **Génération EDT** | `POST /schedules/generate` | Contrat des algorithmes (`greedy`, `dsatur`, `simulated_annealing`), répond `501` pour l'instant |
+| **Notes personnelles** | `GET/PUT/DELETE /sessions/{id}/notes/me` | Note privée de l'utilisateur sur un créneau |
+| **Export iCal** | `POST /calendar/token`<br>`GET /calendar/ics/{export_token}` | Lien privé et flux iCal (`.ics`) |
+| **Notifications** | `GET /notifications/me`<br>`POST /notifications`<br>`PUT /notifications/{id}/read`<br>`PUT /notifications/me/read-all`<br>`DELETE /notifications/{id}` | Consultation, envoi (utilisateur ou groupe), marquage |
+| **Historique d'audit** | `GET /audit-logs`<br>`GET /audit-logs/{id}` | Journal d'audit (ADMIN) |
+
+Toutes les routes exigent un token, sauf `POST /auth/login`, `POST /auth/refresh`, `GET /health` et le flux iCal (protégé par le token de son lien). Les listes sont paginées (`limit`, `offset`). Le détail des entrées et des réponses est dans `/docs`.
+
 ---
 
 ## Modèle de données
