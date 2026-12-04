@@ -28,6 +28,7 @@ docker compose down -v                    # SUPPRIME les données ; la base est 
 typst compile rapport/<fichier>.typ       # documents pour l'enseignant
 python journal/tokens.py --since "AAAA-MM-JJ HH:MM"   # tours/tokens/coût d'une tâche
 python journal/stats.py                   # agrégation du journal et des trailers
+python journal/repo_stats.py              # métriques du dépôt et des PR (fichiers, lignes, tests, orphelins, PR)
 ```
 
 - Pour ajouter une dépendance Python : l'ajouter dans `backend/requirements.txt` (`requirements-dev.txt` pour un outil de test), puis `docker compose up --build`.
