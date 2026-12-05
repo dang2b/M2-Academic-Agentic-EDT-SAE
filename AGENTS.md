@@ -17,6 +17,11 @@ Si une nouvelle tâche commence dans la même conversation, faire d'abord la lig
 
 Le fichier dépend de l'**auteur** de la tâche, quel que soit son module : `dfs.csv` pour les membres DFS, `ia.csv` pour les autres. Les deux ont les mêmes colonnes. Une tâche n'a **qu'une ligne, dans un seul fichier**, sans copie dans l'autre ; le journal complet est la réunion des deux, que lit `journal/stats.py`.
 
+## Fin de tâche : todo.md
+
+- à chaque fin de tâche, TOUJOURS vérifier todo.md pour voir s'il faut mettre à jour todo.md.
+
+
 ## Commandes
 
 ```bash
