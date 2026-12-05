@@ -31,7 +31,8 @@ Données :
 - [ ] Table des **affectations d'enseignement** (prof, matière, type de séance, groupe, durée), avec sa migration et sa ligne de changelog : entrée principale de la génération.
 - [ ] Table des jours fériés, avec sa migration.
 - [ ] Répartition des volumes horaires du semestre en séances à placer, semaine par semaine, jours fériés exclus.
-- [ ] Générateur de jeux de données (petit, moyen, grand), écrits en instances JSON dans `backend/scheduling/instances/`.
+- [x] Données de test réalistes (#44) : maquettes publiques de l'Università di Corsica, et données générées pour toutes les autres tables (`data/genere_*.csv`, `python data/generate.py`). Elles comprennent les affectations, les salles typées et le calendrier 2026-2027.
+- [ ] Générateur de jeux de données (petit, moyen, grand), écrits en instances JSON dans `backend/scheduling/instances/` : à tirer de `data/genere_*.csv`.
 - [ ] Passerelle base ↔ modèle : charger la base dans `scheduling/`, réécrire la solution sous forme de séances.
 
 Algorithmes (`backend/scheduling/`, Python pur) :

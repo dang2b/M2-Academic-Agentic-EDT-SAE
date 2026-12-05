@@ -1,0 +1,21 @@
+date_debut,date_fin,type,libelle,source
+2026-09-07,2026-12-18,ENSEIGNEMENT,"Cours, Semestre impair 2026-2027",hypothèse
+2026-10-26,2026-10-30,VACANCES,Vacances de la Toussaint,hypothèse
+2026-11-01,2026-11-01,FERIE,Toussaint,"Code du travail, art. L3133-1"
+2026-11-11,2026-11-11,FERIE,Armistice 1918,"Code du travail, art. L3133-1"
+2026-12-08,2026-12-08,FERIE,Festa di a Nazione,"MCCC 2026-2027, annexe 2"
+2026-12-21,2027-01-01,VACANCES,Vacances de Noël,hypothèse
+2026-12-25,2026-12-25,FERIE,Noël,"Code du travail, art. L3133-1"
+2027-01-01,2027-01-01,FERIE,Jour de l'an,"Code du travail, art. L3133-1"
+2027-01-04,2027-01-15,EXAMENS,"Examens, Semestre impair 2026-2027",hypothèse
+2027-01-18,2027-04-30,ENSEIGNEMENT,"Cours, Semestre pair 2026-2027",hypothèse
+2027-02-22,2027-02-26,VACANCES,Vacances d'hiver,hypothèse
+2027-03-29,2027-03-29,FERIE,Lundi de Pâques,"Code du travail, art. L3133-1"
+2027-04-19,2027-04-23,VACANCES,Vacances de printemps,hypothèse
+2027-05-01,2027-05-01,FERIE,Fête du travail,"Code du travail, art. L3133-1"
+2027-05-06,2027-05-06,FERIE,Ascension,"Code du travail, art. L3133-1"
+2027-05-08,2027-05-08,FERIE,Victoire 1945,"Code du travail, art. L3133-1"
+2027-05-10,2027-05-21,EXAMENS,"Examens, Semestre pair 2026-2027",hypothèse
+2027-05-17,2027-05-17,FERIE,Lundi de Pentecôte,"Code du travail, art. L3133-1"
+2027-07-14,2027-07-14,FERIE,Fête nationale,"Code du travail, art. L3133-1"
+2027-08-15,2027-08-15,FERIE,Assomption,"Code du travail, art. L3133-1"

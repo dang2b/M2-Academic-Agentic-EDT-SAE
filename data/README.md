@@ -52,9 +52,66 @@ Les noms des responsables et des secrétariats, présents dans les fiches et les
 - **Maquettes `a_verifier`** : surtout des L1 de lettres et de langues où plusieurs options ne sont pas signalées comme « au choix » dans le PDF, si bien que toutes sont comptées. À relire avant de s'en servir comme données de test exactes.
 - **Non repris** : 4 PDF dans un format non standard (`393`, `416`, `536`, `537`), et le PDF 2025-2026 de l'ingénieur Agronomie (`471`), remplacé par celui de 2026-2027 (`608`).
 - **Pas de détail CM/TD/TP** pour la Faculté des Lettres et l'INSPÉ : seul le volume total est publié. Il faudra une hypothèse de répartition pour générer des séances.
-- **Absent des sources publiques**, et donc à générer : enseignants et affectations, salles et capacités, taille et découpage des groupes de TD/TP, calendrier des semaines (l'annexe 2 des MCCC le donne en couleurs, ce qui ne s'extrait pas de façon fiable).
+- **Absent des sources publiques**, et donc généré (voir « Données générées ») : enseignants et affectations, salles et capacités, taille et découpage des groupes de TD/TP, calendrier des semaines (l'annexe 2 des MCCC le donne en couleurs, ce qui ne s'extrait pas de façon fiable).
 - `formations.csv` contient aussi des formations sans MCCC 2026-2027 (`mccc_annee` vide) : leur dernière fiche est en ligne, mais rien ne garantit qu'elles ouvrent cette année.
 - Effectifs SISE de 2024-25 et capacités Parcoursup / Mon Master : ce sont des ordres de grandeur pour dimensionner les promotions, pas les effectifs de 2026-2027.
+
+## Données générées (`genere_*.csv`)
+
+`python data/generate.py`, lancé depuis la racine (Python 3.12, sans dépendance), complète les données publiques par des données fictives : on obtient ainsi toutes les tables dont la génération d'emplois du temps a besoin. La graine est fixe (2026), donc le même code produit les mêmes fichiers. Le code est dans `data/generator/`, un module par table ou par règle.
+
+| Fichier | Lignes | Table | Écarts avec la table |
+| :--- | ---: | :--- | :--- |
+| `genere_academic_years.csv` | 1 | `academic_years` | |
+| `genere_semesters.csv` | 2 | `semesters` | |
+| `genere_programs.csv` | 114 | `programs` | `composante` en plus |
+| `genere_subjects.csv` | 5490 | `subjects` | `semestre_cursus` (1 à 10) en plus |
+| `genere_subject_volumes.csv` | 8529 | `subject_volumes` | `session_type_code` (CM, TD, TP) au lieu de `session_type_id` |
+| `genere_groups.csv` | 888 | `groups` | `effectif` en plus |
+| `genere_users.csv` | 5570 | `users` | 867 enseignants, 4703 étudiants |
+| `genere_user_roles.csv` | 5570 | `user_roles` | `role_code` (TEACHER, STUDENT) au lieu de `role_id` |
+| `genere_student_groups.csv` | 13029 | `student_groups` | |
+| `genere_rooms.csv` | 207 | `rooms` | |
+| `genere_equipments.csv` | 7 | `equipments` | |
+| `genere_room_equipments.csv` | 426 | `room_equipments` | |
+| `genere_room_unavailabilities.csv` | 10 | `room_unavailabilities` | |
+| `genere_user_unavailabilities.csv` | 15413 | `user_unavailabilities` | |
+| `genere_teacher_preferences.csv` | 519 | `teacher_preferences` | |
+| `genere_teaching_assignments.csv` | 9926 | aucune | Affectations (enseignant, matière, type de séance, groupe, heures, type de salle) : la table reste à créer (`docs/todo.md`) |
+| `genere_calendrier.csv` | 20 | aucune | Jours fériés, vacances, examens : la table des jours fériés reste à créer |
+| `genere_controle_charge.csv` | 1506 | aucune | Contrôle : heures par semaine de chaque groupe feuille, par semestre |
+
+Les colonnes en plus servent à relire les données ou à les importer. Les codes (`session_type_code`, `role_code`) se résolvent à l'import d'après les données de référence de la migration `0002`.
+
+### Règles
+
+- **Formations et matières** : maquettes de `maquettes.csv` en formation initiale ou sans régime précisé. L'alternance (FA) est exclue, car elle suit un autre calendrier. Une maquette donne une promotion, un enseignement donne une matière. Une ligne sans semestre est répartie entre les deux semestres de son année. `semester_id` vaut 1 pour les semestres impairs du cursus et 2 pour les pairs.
+- **Maquettes sans détail CM/TD/TP** (lettres, INSPÉ) : jusqu'à 12 h, tout en TD ; au-delà, 40 % en CM (arrondi à la demi-heure) et le reste en TD.
+- **Effectifs des promotions**, dans cet ordre :
+  1. admis Mon Master 2026 pour un M1, × 0,9 pour un M2 ;
+  2. admis Parcoursup 2025 pour une première année de licence, BUT ou DEUST ;
+  3. le rapprochement se fait par les mots de l'intitulé (Jaccard ≥ 0,5) ; à défaut, médiane SISE 2024-25 du niveau et de l'année ;
+  4. à défaut, valeur fixe par type de diplôme (DU 20, ingénieur 16…). Une promotion compte au moins 8 étudiants.
+- **Groupes** : un groupe PROMO par promotion. Les groupes TD comptent au plus 35 étudiants, les TP au plus 18, et chaque TP est enfant d'un TD quand la promotion en a. Un enseignement « au choix 1 sur N » donne un groupe OPTION par alternative, enfant de la promotion, avec une répartition égale des étudiants. Chaque étudiant fictif est inscrit dans sa promotion, un TD et un TP quand ils existent, et une option par choix.
+- **Enseignants** : ils sont recrutés par composante selon la charge, en heures équivalent TD (1 h de CM = 1,5 h). Un titulaire assure 192 h, un vacataire 64 h, et une recrue sur quatre est vacataire. Chaque affectation (matière, type de séance, groupe) va au premier enseignant de la composante qui a encore de la place, de préférence un enseignant qui a déjà la matière.
+- **Cibles des séances** : un CM s'adresse à la promotion, un TD aux groupes TD et un TP aux groupes TP. À défaut de groupe TP, le TP va aux groupes TD, puis à la promotion. Une matière à choix s'adresse à son groupe OPTION.
+- **Salles** : un TP demande une salle spécialisée quand l'intitulé de la matière le désigne (expressions régulières de `generator/rooms.py`). Les types sont TP_INFO (informatique, données, programmation…), GYMNASE (sport, APS) et TP_LABO (chimie, biologie, physique…). Les autres séances vont en SALLE, ou en AMPHI au-delà de 48 étudiants. Le nombre de salles de chaque type est la charge hebdomadaire du semestre le plus chargé divisée par 42,5 h × 60 % d'occupation, sur 12 semaines d'enseignement. Les capacités suivent les quantiles de la taille des groupes qui utilisent ces salles. Chaque type a ses équipements.
+- **Calendrier 2026-2027** : jours fériés légaux (Code du travail, art. L3133-1) et 8 décembre, Festa di a Nazione (annexe 2 des MCCC). Les dates des semestres (7 septembre au 15 janvier, 18 janvier au 30 juin), des vacances et des examens sont des hypothèses calquées sur un calendrier universitaire courant, et non les dates officielles.
+- **Indisponibilités et préférences** :
+  - chaque vacataire est indisponible deux jours par semaine ;
+  - un titulaire sur quatre a une demi-journée de recherche par semaine ;
+  - un enseignant sur dix part deux jours en colloque ;
+  - 5 % des salles sont fermées une semaine pour maintenance ;
+  - 40 % des enseignants ont une ou deux préférences (jour, demi-journée, priorité), sans matière.
+
+  Les horaires sont à l'heure de Paris, avec le fuseau.
+- **Comptes** : noms et prénoms fictifs, adresses en `exemple.test` (domaine réservé, RFC 2606). Le `password_hash` vaut `!`, ce qui ne correspond à aucun mot de passe bcrypt : aucun de ces comptes ne peut se connecter.
+
+### Contrôles
+
+- `generate.py` échoue si un groupe ne tient dans aucune salle du type demandé.
+- `genere_controle_charge.csv` : 87 couples (groupe, semestre) sur 1506 dépassent 37,5 h par semaine, le maximum avec des séances de 1 h 30. Ils viennent des maquettes elles-mêmes : L1 LEA aux nombreuses options, BUT 1 GEA, DU de préparation aux concours, LP Banque. Ce sont des maquettes `a_verifier` ou des volumes que l'université étale sur plus de semaines. Le plus chargé des enseignants a 21,6 h par semaine.
+- Test de faisabilité avec `dsatur@1` sur la semaine 5 du semestre impair : les heures de chaque affectation sont réparties en séances de 1 h 30, également réparties sur 14 semaines. Toutes les séances sont placées pour Paoli Tech (124), l'IAE (240) et la Faculté des Sciences (997, en 434 s) ; 425 sur 431 pour la Faculté de Droit. La Faculté des Lettres n'a pas été testée.
 
 ## Sources
 

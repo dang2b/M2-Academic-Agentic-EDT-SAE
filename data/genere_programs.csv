@@ -1,0 +1,115 @@
+id,name,level,composante
+1,Diplôme d'Université - Approche Osthéopatique en Santé de la Femme,DU,Service Commun de la Formation Continue
+2,LICENCE MENTION INFORMATION-COMMUNICATION,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+3,LICENCE MENTION HISTOIRE,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+4,LICENCE MENTION SCIENCES DE L’EDUCATION ET DE LA FORMATION,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+5,LICENCE MENTION SCIENCES DE L’EDUCATION ET DE LA FORMATION PARCOURS EDUCATION ET DEMARCHES INCLUSIVES,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+6,LICENCE MENTION SCIENCES DE L’EDUCATION ET DE LA FORMATION PARCOURS ENSEIGNEMENT ET DIDACTIQUE,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+7,LICENCE MENTION LETTRES PARCOURS LETTRES MODERNES APPLIQUEES,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+8,LICENCE MENTION ARTS PARCOURS ARTS ET DESIGN,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+9,LICENCE MENTION ARTS PARCOURS ARTS DU SPECTACLE,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+10,LICENCE MENTION LANGUES LITTERATURES ET CIVILISATIONS ETRANGERES ET REGIONALES PARCOURS ANGLAIS,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+11,"LICENCE MENTION LANGUES, LITTERATURES ET CIVILISATIONS ETRANGERES ET REGIONALES PARCOURS LANGUES ROMANES - ESPAGNOL",Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+12,"LICENCE MENTION LANGUES, LITTERATURES ET CIVILISATIONS ETRANGERES ET REGIONALES – PARCOURS LANGUES, CULTURES, MEDIAS DE MEDITERRANEE",Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+13,"LICENCE MENTION LANGUES, LITTERATURES ET CIVILISATIONS ETRANGERES ET REGIONALES - PARCOURS LANGUES, CULTURES, MEDIAS DE MEDITERRANEE",Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+14,"LICENCE MENTION LANGUES, LITTERATURES ET CIVILISATIONS ETRANGERES ET REGIONALES PARCOURS LANGUES, CULTURES, MEDIAS DE MEDITERRANEE",Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+15,LICENCE MENTION LICENCE LANGUES ETRANGERES APPLIQUEES PARCOURS ANGLAIS – ESPAGNOL,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+16,LICENCE MENTION LICENCE LANGUES ETRANGERES APPLIQUEES PARCOURS ANGLAIS - ESPAGNOL,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+17,LICENCE MENTION LICENCE LANGUES ETRANGERES APPLIQUEES PARCOURS ANGLAIS - ITALIEN,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+18,LICENCE MENTION LICENCE LANGUES ETRANGERES APPLIQUEES PARCOURS ANGLAIS – ITALIEN,Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+19,"LICENCE MENTION LANGUES, LITTERATURES ET CIVILISATIONS ETRANGERES ET REGIONALES PARCOURS LANGUE ET CULTURE CORSES",Licence,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+20,MASTER MENTION SCIENCES DE L'EDUCATION ET DE LA FORMATION PARCOURS GESTION ET ACCOMPAGNEMENT DES PUBLICS A BESOINS SPECIFIQUES,Master,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+21,"MASTER MENTION SCIENCES DE L’INFORMATION ET DE LA COMMUNICATION PARCOURS HUMANITES NUMERIQUES, TERRITOIRES ET PATRIMOINES",Master,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+22,MASTER MENTION LETTRES PARCOURS METIERS DE L’ECRITURE,Master,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+23,MASTER MENTION HISTOIRE PARCOURS HISTOIRE DE L’ESPACE INSULAIRE ET MEDITERRANEEN,Master,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+24,MASTER MENTION LANGUES ETRANGERES APPLIQUEES PARCOURS COMMERCE INTERNATIONAL TOURISME INTERCULTURALITE ANGLAIS – ITALIEN,Master,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+25,"MASTER MENTION LANGUES ETRANGERES APPLIQUEES PARCOURS COMMERCE INTERNATIONAL, TOURISME, INTERCULTURALITE ANGLAIS – ITALIEN",Master,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+26,MASTER MENTION LANGUES ETRANGERES APPLIQUEES PARCOURS COMMERCE INTERNATIONAL TOURISME INTERCULTURALITE ANGLAIS-ESPAGNOL,Master,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+27,"MASTER MENTION LANGUES ETRANGERES APPLIQUEES PARCOURS COMMERCE INTERNATIONAL, TOURISME, INTERCULTURALITE ANGLAIS-ESPAGNOL",Master,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+28,"MASTER MENTION LANGUES, LITTERATURES ET CIVILISATIONS ETRANGERES ET REGIONALES PARCOURS LANGUE ET CULTURE CORSES",Master,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+29,MASTER MENTION DIRECTION DE PROJETS OU ETABLISSEMENTS CULTURELS PARCOURS ORGANISATION DES RESSOURCES CULTURELLES ET HISTORIQUES ET,Master,"Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales"
+30,LICENCE MENTION PROFESSORAT DES ECOLES BILINGUE - PROFESSORAT DU PREMIER DEGRE,Licence,INSPÉ de Corse
+31,Diplôme Spécialisation Professionnelle - Assistance à la conception numérique et à la réalisation d’objets 3D,Autre,IUT de Corse
+32,MASTER MENTION MANAGEMENT PARCOURS MANAGEMENT ET STRATEGIE D’ENTREPRISE (FORMATION INITIALE),Master,IAE Corse - École de management et d'économie
+33,MASTER MENTION MANAGEMENT PARCOURS RESSOURCES HUMAINES (FORMATION INITIALE),Master,IAE Corse - École de management et d'économie
+34,MASTER MENTION MANAGEMENT PARCOURS MARKETING (FORMATION INITIALE),Master,IAE Corse - École de management et d'économie
+35,LICENCE PROFESSIONNELLE MENTION METIERS DU TOURISME : COMMERCIALISATION DES PRODUITS TOURISTIQUES,LP,IAE Corse - École de management et d'économie
+36,MASTER MENTION TOURISME PARCOURS MANAGEMENT DES ENTREPRISES ET DES DESTINATIONS TOURISTIQUES (FORMATION INITIALE),Master,IAE Corse - École de management et d'économie
+37,MASTER MENTION MANAGEMENT ET ADMINISTRATION DES ENTREPRISES PARCOURS ENTREPRENEURIAT ET INNOVATION (FORMATION INITIALE),Master,IAE Corse - École de management et d'économie
+38,MASTER MENTION ECONOMIE PARCOURS EVALUATION ECONOMIQUE ET PILOTAGE DE PROJETS (FORMATION INITIALE),Master,IAE Corse - École de management et d'économie
+39,LICENCE MENTION ECONOMIE ET GESTION,Licence,IAE Corse - École de management et d'économie
+40,LICENCE MENTION ECONOMIE ET GESTION PARCOURS GESTION ET MANAGEMENT,Licence,IAE Corse - École de management et d'économie
+41,LICENCE MENTION ECONOMIE ET GESTION PARCOURS ECONOMIE ET FINANCE,Licence,IAE Corse - École de management et d'économie
+42,Bachelor - Métiers de la Transition et de l’Efficacité Energétiques - Optimisation Energétique pour le Bâtiment et l’Industrie,BUT,IUT de Corse
+43,Bachelor - Techniques de Commercialisation - Stratégie de marque et évènementiel,BUT,IUT de Corse
+44,"Bachelor - Gestion des Entreprises et des Administrations - parcours « Gestion, entrepreneuriat et management d’activités »",BUT,IUT de Corse
+45,Bachelor - Génie Biologique - parcours « Sciences de l’aliment et biotechnologie »,BUT,IUT de Corse
+46,Bachelor - Génie Biologique - parcours « Sciences de l’environnement et écotechnologies »,BUT,IUT de Corse
+47,Bachelor - Génie Civil et Construction - parcours Bureau d'Etude et Conception,BUT,IUT de Corse
+48,Bachelor - Métiers du Multimédia et de l'Internet,BUT,IUT de Corse
+49,Licence Professionnelle - Techniques du Son et de l'Image - Parcours : Son-Montage-Image-Assistanat Réalisation-Production Régie,LP,IUT de Corse
+50,"Licence Professionnelle - Assurance, Banque, Finance - Parcours Banque",LP,IUT de Corse
+51,"Bachelor - Hygiène Sécurité Environnement - parcours « Science du danger et management des risques professionnels, technologiques et environnementaux ",BUT,IUT de Corse
+52,"Diplôme d'Université - Créations et Techniques Audiovisuelles et Cinématographiques de Corse - parcours Ecrire, Produire et Réaliser",DU,IUT de Corse
+53,Diplôme d'Etablissement - Etudiant-Entrepreneur - Spécialité Entrepreneuriat,Autre,IUT de Corse
+54,ANNEE 1 DE CAPACITE EN DROIT,Capacité,Faculté de Droit et de Science Politique
+55,ANNEE 2 DE CAPACITE EN DROIT,Capacité,Faculté de Droit et de Science Politique
+56,LICENCE MENTION DROIT,Licence,Faculté de Droit et de Science Politique
+57,LICENCE MENTION DROIT PARCOURS DROIT PRIVE,Licence,Faculté de Droit et de Science Politique
+58,LICENCE MENTION DROIT PARCOURS DROIT PUBLIC,Licence,Faculté de Droit et de Science Politique
+59,LICENCE MENTION ADMINISTRATION PUBLIQUE,Licence,Faculté de Droit et de Science Politique
+60,LICENCE PROFESSIONNELLE MENTION METIERS DE L’IMMOBILIER : GESTION ET ADMINISTRATION DE BIENS,LP,Faculté de Droit et de Science Politique
+61,LICENCE PROFESSIONNELLE MENTION METIERS DE L’IMMOBILIER : GESTION ET ADMINISTRATION DE BIENS-ALTERNANT,LP,Faculté de Droit et de Science Politique
+62,LICENCE PROFESSIONNELLE MENTION METIERS DU NOTARIAT,LP,Faculté de Droit et de Science Politique
+63,LICENCE PROFESSIONNELLE MENTION METIERS DU NOTARIAT-ALTERNANT,LP,Faculté de Droit et de Science Politique
+64,MASTER DROIT DU NUMERIQUE PARCOURS SERVICES ET TIERS DE CONFIANCE NUMERIQUE,Master,Faculté de Droit et de Science Politique
+65,"MASTER JUSTICE, PROCES, PROCEDURES",Master,Faculté de Droit et de Science Politique
+66,MASTER DROIT DES AFFAIRES PARCOURS CLASSIQUE,Master,Faculté de Droit et de Science Politique
+67,MASTER DROIT DES AFFAIRES PARCOURS FRANCO-ITALIEN,Master,Faculté de Droit et de Science Politique
+68,MASTER DROIT PUBLIC PARCOURS DROIT PUBLIC DES AFFAIRES,Master,Faculté de Droit et de Science Politique
+69,MASTER DROIT PUBLIC PARCOURS DROIT ET GOUVERNANCE DES TERRITOIRES,Master,Faculté de Droit et de Science Politique
+70,MASTER DROIT PUBLIC PARCOURS DROIT ET GOUVERNANCE DES TERRITOIRES-ALTERNANT,Master,Faculté de Droit et de Science Politique
+71,Préparation aux concours administratifs et Classe préparatoire intégrée à l'IRA - DU Préparation aux concours administratifs,DU,Faculté de Droit et de Science Politique
+72,Diplôme d'Université - Habilitation à la Maîtrise d'Oeuvre en son Nom Propre,DU,École d'ingénieurs Paoli Tech
+73,DIPLOME D’INGENIEUR SPECIALITE ENERGETIQUE,Ingénieur,École d'ingénieurs Paoli Tech
+74,DIPLOME D’INGENIEUR SPECIALITE ENERGETIQUE EXPERTISE SMART-GRIDS,Ingénieur,École d'ingénieurs Paoli Tech
+75,DIPLOME D’INGENIEUR SPECIALITE ENERGETIQUE EXPERTISE SMART-BUILDINGS,Ingénieur,École d'ingénieurs Paoli Tech
+76,MASTER MENTION ENSEIGNEMENT ET EDUCATION PROFESSORAT DU PREMIER DEGRE,Master,INSPÉ de Corse
+77,DIPLOME D’INGENIEUR SPECIALITE AGRONOMIE,Ingénieur,École d'ingénieurs Paoli Tech
+78,DIPLOME D’INGENIEUR SPECIALITE AGRONOMIE EXPERTISE AGRICULTURE CIRCULAIRE EN MEDITERRANEE,Ingénieur,École d'ingénieurs Paoli Tech
+79,DEUST 1 ANALYSE DES MILIEUX BIOLOGIQUES,DEUST,"Faculté des Sciences, Techniques et Santé"
+80,DEUST 2 ANALYSE DES MILIEUX BIOLOGIQUES,DEUST,"Faculté des Sciences, Techniques et Santé"
+81,DU DANSE : PREPARATION AU DIPLOME D’ETAT DE PROFESSEUR DE DANSE,DU,"Faculté des Sciences, Techniques et Santé"
+82,Diplôme de Formation Générale en Sciences Médicales - Diplôme de Formation Générale en Sciences Médicales,Santé,"Faculté des Sciences, Techniques et Santé"
+83,DIPLOME D’ETAT D’INFIRMIER – BASTIA,Santé,"Faculté des Sciences, Techniques et Santé"
+84,DIPLOME D’ETAT D’INFIRMIER – AJACCIO,Santé,"Faculté des Sciences, Techniques et Santé"
+85,LICENCE MENTION SCIENCES DE LA VIE ACCES SANTE,Licence,"Faculté des Sciences, Techniques et Santé"
+86,LICENCE MENTION SCIENCES DE LA VIE ACCES SANTE PARCOURS BIOCHIMIE ET BIOLOGIE MOLECULAIRE,Licence,"Faculté des Sciences, Techniques et Santé"
+87,LICENCE MENTION SCIENCES DE LA VIE ACCES SANTE PARCOURS CHIMIE DE L’ENVIRONNEMENT,Licence,"Faculté des Sciences, Techniques et Santé"
+88,MASTER MENTION GESTION DE L’ENVIRONNEMENT PARCOURS SCIENCES DE L’EAU ET DE L’ENVIRONNEMENT,Master,"Faculté des Sciences, Techniques et Santé"
+89,LICENCE MENTION SCIENCES ET TECHNIQUES PARCOURS MATHEMATIQUES-INFORMATIQUE,Licence,"Faculté des Sciences, Techniques et Santé"
+90,LICENCE MENTION SCIENCES ET TECHNIQUES PARCOURS MATHEMATIQUES-PHYSIQUE-SCIENCES POUR L’INGENIEUR,Licence,"Faculté des Sciences, Techniques et Santé"
+91,LICENCE MENTION SCIENCES ET TECHNIQUES PARCOURS MATHEMATIQUES,Licence,"Faculté des Sciences, Techniques et Santé"
+92,LICENCE MENTION SCIENCES ET TECHNIQUES PARCOURS PHYSIQUE,Licence,"Faculté des Sciences, Techniques et Santé"
+93,LICENCE MENTION SCIENCES ET TECHNIQUES PARCOURS INFORMATIQUE,Licence,"Faculté des Sciences, Techniques et Santé"
+94,MASTER MENTION ENSEIGNEMENT ET EDUCATION PROFESSORAT ENCADREMENT EDUCATIF PARCOURS CONSEILLER PRINCIPAL D’EDUCATION,Master,INSPÉ de Corse
+95,MASTER MENTION ENSEIGNEMENT ET EDUCATION PROFESSORAT DU SECOND DEGRE PARCOURS ANGLAIS,Master,INSPÉ de Corse
+96,MASTER MENTION ENSEIGNEMENT ET EDUCATION PROFESSORAT DU SECOND DEGRE PARCOURS MATHEMATIQUES,Master,INSPÉ de Corse
+97,MASTER MENTION ENSEIGNEMENT ET EDUCATION PROFESSORAT DU SECOND DEGRE PARCOURS PHYSIQUE-CHIMIE,Master,INSPÉ de Corse
+98,MASTER MENTION ENSEIGNEMENT ET EDUCATION PROFESSORAT DU SECOND DEGRE PARCOURS EPS,Master,INSPÉ de Corse
+99,LICENCE MENTION SCIENCES DE LA VIE,Licence,"Faculté des Sciences, Techniques et Santé"
+100,LICENCE MENTION SCIENCES DE LA VIE – PARCOURS AGRONOMIE,Licence,"Faculté des Sciences, Techniques et Santé"
+101,LICENCE MENTION SCIENCES DE LA VIE PARCOURS BIOLOGIE DES ORGANISMES ET ECOLOGIE,Licence,"Faculté des Sciences, Techniques et Santé"
+102,LICENCE MENTION SCIENCES DE LA VIE PARCOURS BIOCHIMIE ET BIOLOGIE MOLECULAIRE,Licence,"Faculté des Sciences, Techniques et Santé"
+103,LICENCE MENTION SCIENCES DE LA VIE PARCOURS CHIMIE DE L’ENVIRONNEMENT,Licence,"Faculté des Sciences, Techniques et Santé"
+104,LICENCE MENTION SCIENCES ET TECHNIQUES DES ACTIVITES PHYSIQUES ET SPORTIVES : EDUCATION ET MOTRICITE,Licence,"Faculté des Sciences, Techniques et Santé"
+105,MASTER MENTION RISQUES ET ENVIRONNEMENT PARCOURS RISQUES MAJEURS,Master,"Faculté des Sciences, Techniques et Santé"
+106,MASTER MENTION INFORMATIQUE PARCOURS DEVELOPPEUR FULL STACK WEB ET MOBILES,Master,"Faculté des Sciences, Techniques et Santé"
+107,MASTER MENTION INFORMATIQUE PARCOURS DATA ENGINEER,Master,"Faculté des Sciences, Techniques et Santé"
+108,LICENCE MENTION SCIENCES ET TECHNIQUES DES ACTIVITES PHYSIQUES ET SPORTIVES : EDUCATION ET MOTRICITE PARCOURS METIERS DE LA DANSE,Licence,"Faculté des Sciences, Techniques et Santé"
+109,MASTER MENTION GESTION DE L’ENVIRONNEMENT PARCOURS GESTION INTEGREE DU LITTORAL ET VALORISATION HALIEUTIQUE,Master,"Faculté des Sciences, Techniques et Santé"
+110,LICENCE PROFESSIONNELLE MENTION METIERS DE L’ELECTRICITE ET DE L’ENERGIE SYSTEMES INDUSTRIELS,LP,"Faculté des Sciences, Techniques et Santé"
+111,MASTER MENTION GESTION DE L’ENVIRONNEMENT PARCOURS INGENIERIE ECOLOGIQUE,Master,"Faculté des Sciences, Techniques et Santé"
+112,"MASTER MENTION SCIENCES ET TECHNOLOGIES DE L’AGRICULTURE, DE L’ALIMENTATION ET DE L’ENVIRONNEMENT PARCOURS PHYTOCHIMIE ET COSMETIQUES – FORMATION",Master,"Faculté des Sciences, Techniques et Santé"
+113,"MASTER MENTION SCIENCES ET TECHNOLOGIES DE L’AGRICULTURE, DE L’ALIMENTATION ET DE L’ENVIRONNEMENT PARCOURS PHYTOCHIMIE ET COSMETIQUES - FORMATION",Master,"Faculté des Sciences, Techniques et Santé"
+114,Diplôme d'Etat - Infirmier de Bloc Opératoire,Santé,"Faculté des Sciences, Techniques et Santé"
