@@ -1,7 +1,8 @@
 import uuid
 from datetime import datetime
+from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, ForeignKey, SmallInteger, String, Text, text
+from sqlalchemy import CheckConstraint, ForeignKey, Numeric, SmallInteger, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from models.base import Base
@@ -61,3 +62,24 @@ class TeacherPreference(Base):
     time_slot: Mapped[str | None] = mapped_column(String(20))  # e.g. MORNING, AFTERNOON
     priority: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
     comment: Mapped[str | None] = mapped_column(Text)
+
+
+class TeachingAssignment(Base):
+    """Who teaches what to whom: the hours of a session type of a subject, for one group, by one teacher.
+
+    Main input of the timetable generation, which turns these hours into sessions week by week.
+    """
+
+    __tablename__ = "teaching_assignments"
+    __table_args__ = (
+        CheckConstraint("planned_hours > 0", name="planned_hours_check"),
+        UniqueConstraint("subject_id", "session_type_id", "group_id"),  # one teacher in charge per group
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    teacher_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"))
+    session_type_id: Mapped[int] = mapped_column(ForeignKey("session_types.id", ondelete="RESTRICT"))
+    group_id: Mapped[int] = mapped_column(ForeignKey("groups.id", ondelete="CASCADE"))
+    planned_hours: Mapped[Decimal] = mapped_column(Numeric(6, 2))
+    room_type: Mapped[str | None] = mapped_column(String(50))  # required rooms.room_type, None: any room

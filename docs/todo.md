@@ -28,8 +28,8 @@
 Décisions prises (détail dans `rapport/algorithme.typ`) : du lundi au vendredi, 8 h 30–12 h et 13 h 30–18 h 30, pas de 30 min, cours de 1 h ou 1 h 30 ; génération semaine par semaine ; trous pénalisés en priorité (1 point si moins d'une heure, 3 par heure sinon) ; pas de solveur externe (OR-Tools) pour l'instant.
 
 Données :
-- [ ] Table des **affectations d'enseignement** (prof, matière, type de séance, groupe, durée), avec sa migration et sa ligne de changelog : entrée principale de la génération.
-- [ ] Table des jours fériés, avec sa migration.
+- [x] Table des **affectations d'enseignement** `teaching_assignments` (prof, matière, type de séance, groupe, heures, type de salle demandé), avec sa migration et sa ligne de changelog (`proposé`, à valider par Daniel) : entrée principale de la génération.
+- [x] Table des jours fériés et des vacances, `calendar_periods`, avec sa migration (ligne `proposé` du changelog, à valider par Daniel).
 - [ ] Répartition des volumes horaires du semestre en séances à placer, semaine par semaine, jours fériés exclus.
 - [ ] Générateur de jeux de données (petit, moyen, grand), écrits en instances JSON dans `backend/scheduling/instances/`.
 - [ ] Passerelle base ↔ modèle : charger la base dans `scheduling/`, réécrire la solution sous forme de séances.
