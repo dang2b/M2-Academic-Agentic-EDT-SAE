@@ -128,8 +128,104 @@ Les colonnes en plus servent à relire les données ou à les importer. Les code
 
 ## Sources
 
-1. Università di Corsica, « Choisir une formation & candidater » (fiches diplômes). https://applisweb.universita.corsica/devu/fiches_diplomes/fiches_diplomes-front/index-front.php?id_site=1&acces=ok&id_art=389&id_rub=162&id_menu=2 (consulté le 2026-12-04).
-2. Università di Corsica, Modalités de contrôle des connaissances et des compétences 2026-2027, PDF par formation : `https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=<fiche_id>&type=mccc&file=mccc.pdf` (consulté le 2026-12-04).
-3. MESR, « Effectifs d'étudiants inscrits dans les établissements publics sous tutelle du ministère en charge de l'Enseignement supérieur », jeu `fr-esr-sise-effectifs-d-etudiants-inscrits-esr-public`, Licence Ouverte. https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-sise-effectifs-d-etudiants-inscrits-esr-public/
-4. MESR, « Parcoursup 2025 - vœux de poursuite d'études et de réorientation dans l'enseignement supérieur et réponses des établissements », jeu `fr-esr-parcoursup`, Licence Ouverte. https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-parcoursup/
-5. MESR, « MonMaster 2024, 2025 & 2026 - vœux de poursuite d'études et de réorientation en master et réponses des établissements », jeu `fr-esr-mon_master`, Licence Ouverte. https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-mon_master/
+Toutes les données réelles viennent de sources publiques. Les pages de l'université ont été consultées le 2026-12-04, et les jeux du ministère interrogés le même jour par l'API Opendatasoft `https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/<jeu>/records`, filtrée sur l'Université de Corse.
+
+### Università di Corsica
+
+1. « Choisir une formation & candidater » : le catalogue des fiches diplômes (`formations.csv`). https://applisweb.universita.corsica/devu/fiches_diplomes/fiches_diplomes-front/index-front.php?id_site=1&acces=ok&id_art=389&id_rub=162&id_menu=2
+   - Chaque fiche se lit à l'adresse `https://applisweb.universita.corsica/devu/fiches_diplomes/fiches_diplomes-front/fiche_integree-front.php?id_fiche_diplome=<fiche_id>&id_site=1`. L'adresse de chaque formation est dans la colonne `url_fiche` de `formations.csv`.
+2. Modalités de contrôle des connaissances et des compétences (MCCC) 2026-2027, un PDF par formation : `https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=<fiche_id>&type=mccc&file=mccc.pdf`.
+   - L'annexe « Les maquettes de formation » donne `maquettes.csv`. Les 75 PDF extraits sont listés ci-dessous, et l'adresse est aussi dans la colonne `url_mccc` de `formations.csv`.
+   - L'annexe 2 (calendrier) donne le 8 décembre, Festa di a Nazione, comme jour non travaillé.
+
+### Ministère de l'Enseignement supérieur (open data, Licence Ouverte)
+
+3. « Effectifs d'étudiants inscrits dans les établissements publics sous tutelle du ministère en charge de l'Enseignement supérieur », jeu `fr-esr-sise-effectifs-d-etudiants-inscrits-esr-public` (`effectifs_sise_2024-25.csv`). https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-sise-effectifs-d-etudiants-inscrits-esr-public/
+4. « Parcoursup 2025 - vœux de poursuite d'études et de réorientation dans l'enseignement supérieur et réponses des établissements », jeu `fr-esr-parcoursup` (`capacites_parcoursup_2025.csv`). https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-parcoursup/
+5. « MonMaster 2024, 2025 & 2026 - vœux de poursuite d'études et de réorientation en master et réponses des établissements », jeu `fr-esr-mon_master` (`capacites_monmaster.csv`). https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-mon_master/
+
+### Calendrier
+
+6. Code du travail, article L3133-1 : liste des fêtes légales (`genere_calendrier.csv`, lignes `FERIE`). Fiche du ministère du Travail « Les jours fériés et les ponts » : https://code.travail.gouv.fr/fiche-ministere-travail/les-jours-feries-et-les-ponts
+
+### Les 75 PDF de MCCC extraits
+
+| PDF (`source_fiche_id`) | Composante | Formation | Année du PDF | Enseignements extraits |
+| :--- | :--- | :--- | :--- | ---: |
+| [541](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=541&type=mccc&file=mccc.pdf) | Service Commun de la Formation Continue | Diplôme d'Université Approche Osthéopatique en Santé de la Femme | non indiquée | 13 |
+| [542](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=542&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Licence Information - Communication | 2026-2027 | 115 |
+| [543](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=543&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Licence Histoire | 2026-2027 | 121 |
+| [544](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=544&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Licence Sciences de l’Education et de la Formation | 2026-2027 | 181 |
+| [545](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=545&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Licence Lettres | 2026-2027 | 125 |
+| [546](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=546&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Licence Arts | 2026-2027 | 123 |
+| [547](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=547&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Licence Arts | 2026-2027 | 109 |
+| [548](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=548&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Licence Langues, Littératures et Civilisations Etrangères et Régionales | 2026-2027 | 119 |
+| [549](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=549&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Licence Langues, Littératures et Civilisations Etrangères et Régionales | 2026-2027 | 161 |
+| [550](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=550&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Licence Langues Etrangères Appliquées | 2026-2027 | 349 |
+| [551](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=551&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Licence Langues, Littératures et Civilisations Etrangères et Régionales | 2026-2027 | 167 |
+| [552](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=552&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Master Sciences de l’Education et de la Formation | 2026-2027 | 93 |
+| [553](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=553&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Master Information, Communication | 2026-2027 | 100 |
+| [554](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=554&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Master Lettres | 2026-2027 | 46 |
+| [555](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=555&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Master Histoire | 2026-2027 | 47 |
+| [556](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=556&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Master Langues Etrangères Appliquées | 2026-2027 | 212 |
+| [557](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=557&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Master Langues, Littératures et Civilisations Etrangères et Régionales | 2026-2027 | 27 |
+| [558](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=558&type=mccc&file=mccc.pdf) | Faculté des Lettres, Langues, Arts, Sciences Humaines et Sociales | Master Direction de Projets ou Etablissements Culturels | 2026-2027 | 68 |
+| [560](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=560&type=mccc&file=mccc.pdf) | INSPÉ de Corse | Licence Professorat des écoles | 2026-2027 | 81 |
+| [562](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=562&type=mccc&file=mccc.pdf) | IUT de Corse | Diplôme Spécialisation Professionnelle Assistance à la conception numérique et à la réalisation d’objets 3D | non indiquée | 19 |
+| [564](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=564&type=mccc&file=mccc.pdf) | IAE Corse - École de management et d'économie | Master Management | 2026-2027 | 185 |
+| [565](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=565&type=mccc&file=mccc.pdf) | IAE Corse - École de management et d'économie | Licence Professionnelle Métiers du Tourisme, Commercialisation des produits Touristiques | 2026-2027 | 45 |
+| [566](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=566&type=mccc&file=mccc.pdf) | IAE Corse - École de management et d'économie | Master Tourisme | 2026-2027 | 162 |
+| [567](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=567&type=mccc&file=mccc.pdf) | IAE Corse - École de management et d'économie | Master Management et Administration des Entreprises | 2026-2027 | 120 |
+| [568](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=568&type=mccc&file=mccc.pdf) | IAE Corse - École de management et d'économie | Master Economie | 2026-2027 | 101 |
+| [570](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=570&type=mccc&file=mccc.pdf) | IAE Corse - École de management et d'économie | Licence Economie et Gestion | 2026-2027 | 109 |
+| [571](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=571&type=mccc&file=mccc.pdf) | IUT de Corse | Bachelor Métiers de la Transition et de l’Efficacité Energétiques | non indiquée | 44 |
+| [573](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=573&type=mccc&file=mccc.pdf) | IUT de Corse | Bachelor Techniques de Commercialisation | non indiquée | 161 |
+| [575](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=575&type=mccc&file=mccc.pdf) | IUT de Corse | Bachelor Gestion des Entreprises et des Administrations | non indiquée | 107 |
+| [576](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=576&type=mccc&file=mccc.pdf) | IUT de Corse | Bachelor Génie Biologique | non indiquée | 89 |
+| [577](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=577&type=mccc&file=mccc.pdf) | IUT de Corse | Bachelor Génie Biologique | non indiquée | 37 |
+| [578](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=578&type=mccc&file=mccc.pdf) | IUT de Corse | Bachelor Génie Civil et Construction | non indiquée | 40 |
+| [579](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=579&type=mccc&file=mccc.pdf) | IUT de Corse | Bachelor Métiers du Multimédia et de l'Internet | non indiquée | 36 |
+| [580](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=580&type=mccc&file=mccc.pdf) | IUT de Corse | Licence Professionnelle Techniques du Son et de l'Image | non indiquée | 32 |
+| [581](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=581&type=mccc&file=mccc.pdf) | IUT de Corse | Licence Professionnelle Assurance, Banque, Finance | non indiquée | 29 |
+| [582](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=582&type=mccc&file=mccc.pdf) | IUT de Corse | Bachelor Hygiène Sécurité Environnement | non indiquée | 38 |
+| [583](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=583&type=mccc&file=mccc.pdf) | IUT de Corse | Diplôme d'Université Créations et Techniques Audiovisuelles et Cinématographiques de Corse | non indiquée | 23 |
+| [584](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=584&type=mccc&file=mccc.pdf) | IUT de Corse | Diplôme d'Etablissement Etudiant-Entrepreneur | non indiquée | 2 |
+| [586](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=586&type=mccc&file=mccc.pdf) | Faculté de Droit et de Science Politique | Capacité Droit | 2026-2027 | 20 |
+| [587](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=587&type=mccc&file=mccc.pdf) | Faculté de Droit et de Science Politique | Licence Droit | 2026-2027 | 144 |
+| [588](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=588&type=mccc&file=mccc.pdf) | Faculté de Droit et de Science Politique | Licence Administration publique | 2026-2027 | 104 |
+| [590](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=590&type=mccc&file=mccc.pdf) | Faculté de Droit et de Science Politique | Licence Professionnelle Métiers du Notariat | 2026-2027 | 156 |
+| [592](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=592&type=mccc&file=mccc.pdf) | Faculté de Droit et de Science Politique | Master Droit du Numérique | 2026-2027 | 62 |
+| [593](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=593&type=mccc&file=mccc.pdf) | Faculté de Droit et de Science Politique | Master Justice, Procès et Procédures | 2026-2027 | 66 |
+| [594](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=594&type=mccc&file=mccc.pdf) | Faculté de Droit et de Science Politique | Master Droit des Affaires | 2026-2027 | 72 |
+| [595](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=595&type=mccc&file=mccc.pdf) | Faculté de Droit et de Science Politique | Master Droit des Affaires | 2026-2027 | 45 |
+| [597](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=597&type=mccc&file=mccc.pdf) | Faculté de Droit et de Science Politique | Master Droit Public | 2026-2027 | 134 |
+| [598](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=598&type=mccc&file=mccc.pdf) | Faculté de Droit et de Science Politique | Préparation aux concours administratifs et Classe préparatoire intégrée à l'IRA | non indiquée | 19 |
+| [603](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=603&type=mccc&file=mccc.pdf) | École d'ingénieurs Paoli Tech | Diplôme d'Université Habilitation à la Maîtrise d'Oeuvre en son Nom Propre | 2026-2027 | 18 |
+| [605](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=605&type=mccc&file=mccc.pdf) | École d'ingénieurs Paoli Tech | Diplôme d'Ingénieur Ingénieur spécialité Énergétique | 2026-2027 | 109 |
+| [606](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=606&type=mccc&file=mccc.pdf) | INSPÉ de Corse | Master Enseignement et Education - Professorat des écoles | 2026-2027 | 84 |
+| [608](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=608&type=mccc&file=mccc.pdf) | École d'ingénieurs Paoli Tech | Diplôme d'Ingénieur Ingénieur spécialité Agronomie | 2026-2027 | 55 |
+| [610](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=610&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Diplôme d'Etudes Universitaires Scientifiques et Techniques Analyses des milieux biologiques | 2026-2027 | 134 |
+| [611](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=611&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Diplôme d'Université Danse | 2026-2027 | 83 |
+| [612](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=612&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Diplôme de Formation Générale en Sciences Médicales Diplôme de Formation Générale en Sciences Médicales | 2026-2027 | 40 |
+| [613](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=613&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Diplôme d'Etat Infirmier | 2026-2027 | 66 |
+| [615](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=615&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Licence Sciences de la Vie option Accès Santé | 2026-2027 | 105 |
+| [617](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=617&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Master Gestion de l'Environnement | 2026-2027 | 79 |
+| [620](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=620&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Licence Sciences et Technologies | 2026-2027 | 156 |
+| [621](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=621&type=mccc&file=mccc.pdf) | INSPÉ de Corse | Master Enseignement et Education - Conseiller Principal d'Education | 2026-2027 | 89 |
+| [622](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=622&type=mccc&file=mccc.pdf) | INSPÉ de Corse | Master Enseignement et Education - Professorat du Second Degré | 2026-2027 | 75 |
+| [627](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=627&type=mccc&file=mccc.pdf) | INSPÉ de Corse | Master Enseignement et Education - Professorat du Second Degré | 2026-2027 | 38 |
+| [628](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=628&type=mccc&file=mccc.pdf) | INSPÉ de Corse | Master Enseignement et Education - Professorat du Second Degré | 2026-2027 | 34 |
+| [630](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=630&type=mccc&file=mccc.pdf) | INSPÉ de Corse | Master Enseignement et Education - Professorat du Second Degré | 2026-2027 | 38 |
+| [634](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=634&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Licence Sciences et Techniques des Activités Physiques et Sportives : Education et Motricité | 2026-2027 | 125 |
+| [637](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=637&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Master Risques et Environnement | 2026-2027 | 98 |
+| [641](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=641&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Master Informatique | 2026-2027 | 190 |
+| [642](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=642&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Licence Sciences et Techniques des Activités Physiques et Sportives : Education et Motricité | 2026-2027 | 111 |
+| [643](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=643&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Licence Sciences et Technologies | 2026-2027 | 1 |
+| [644](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=644&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Master Gestion de l'Environnement | 2026-2027 | 90 |
+| [646](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=646&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Licence Sciences de la Vie | 2026-2027 | 185 |
+| [647](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=647&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Licence Professionnelle Electricité et électronique | 2026-2027 | 50 |
+| [648](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=648&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Master Gestion de l'Environnement | 2026-2027 | 90 |
+| [649](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=649&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Master Sciences et Technologie de l'Agriculture, de l'Alimentation et de l'Environnement | 2026-2027 | 88 |
+| [650](https://applisweb.universita.corsica/devu/fiches_diplomes/include/telecharger.php?id=650&type=mccc&file=mccc.pdf) | Faculté des Sciences, Techniques et Santé | Diplôme d'Etat Infirmier de Bloc Opératoire | 2026-2027 | 17 |
+
+Les autres fiches dont `maquettes_source_fiche_id` est rempli renvoient à l'un de ces PDF, qu'elles partagent avec un autre parcours de la même mention.
