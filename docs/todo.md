@@ -29,7 +29,7 @@ Décisions prises (détail dans `rapport/algorithme.typ`) : du lundi au vendredi
 
 Données :
 - [ ] Table des **affectations d'enseignement** (prof, matière, type de séance, groupe, durée), avec sa migration et sa ligne de changelog : entrée principale de la génération.
-- [ ] Table des jours fériés, avec sa migration.
+- [x] Table des jours fériés et des vacances, `calendar_periods`, avec sa migration (ligne `proposé` du changelog, à valider par Daniel).
 - [ ] Répartition des volumes horaires du semestre en séances à placer, semaine par semaine, jours fériés exclus.
 - [ ] Générateur de jeux de données (petit, moyen, grand), écrits en instances JSON dans `backend/scheduling/instances/`.
 - [ ] Passerelle base ↔ modèle : charger la base dans `scheduling/`, réécrire la solution sous forme de séances.
