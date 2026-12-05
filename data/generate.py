@@ -5,7 +5,7 @@ Same seed, same files. See data/README.md for the generation rules.
 """
 import random
 
-from generator.calendar import ACADEMIC_YEAR, SEMESTERS, calendar_rows
+from generator.calendar import ACADEMIC_YEAR, SEMESTERS, calendar_period_rows
 from generator.catalogue import load_catalogue
 from generator.checks import check_rooms, weekly_load
 from generator.constraints import room_unavailabilities, teacher_preferences, teacher_unavailabilities
@@ -25,7 +25,7 @@ def catalogue_rows(catalogue) -> dict[str, list[dict]]:
         "genere_academic_years.csv": [{k: ACADEMIC_YEAR[k] for k in ("id", "label", "start_date", "end_date")}],
         "genere_semesters.csv": [{"id": s["id"], "label": s["label"], "academic_year_id": ACADEMIC_YEAR["id"],
                                   "start_date": s["start"], "end_date": s["end"]} for s in SEMESTERS],
-        "genere_calendrier.csv": calendar_rows(),
+        "genere_calendar_periods.csv": calendar_period_rows(),
         "genere_programs.csv": [{"id": p.id, "name": p.name[:150], "level": p.level, "composante": p.composante}
                                 for p in catalogue.programs],
         "genere_subjects.csv": [{"id": s.id, "code": s.code, "title": s.title, "program_id": s.promo.program.id,
@@ -49,7 +49,7 @@ def group_rows(groups) -> list[dict]:
 def room_demands(assignments, groups_by_id, subjects_by_id) -> list[Demand]:
     return [
         Demand(category(a["room_type"] or None, groups_by_id[a["group_id"]]["effectif"]),
-               groups_by_id[a["group_id"]]["effectif"], a["hours"], subjects_by_id[a["subject_id"]].semester)
+               groups_by_id[a["group_id"]]["effectif"], a["planned_hours"], subjects_by_id[a["subject_id"]].semester)
         for a in assignments
     ]
 

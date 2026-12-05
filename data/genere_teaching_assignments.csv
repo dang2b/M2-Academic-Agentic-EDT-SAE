@@ -1,4 +1,4 @@
-id,teacher_id,subject_id,session_type_code,group_id,hours,room_type
+id,teacher_id,subject_id,session_type_code,group_id,planned_hours,room_type
 1,1000,1,CM,1,13.0,
 2,1000,2,CM,1,10.0,
 3,1000,3,CM,1,9.0,

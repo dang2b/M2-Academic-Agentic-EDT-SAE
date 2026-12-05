@@ -1,4 +1,4 @@
-"""Fictitious teachers and teaching assignments (teacher, subject, session type, group, hours)."""
+"""Fictitious teachers and teaching assignments (teacher, subject, session type, group, planned hours)."""
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -67,7 +67,7 @@ def assign_teachers(
                     "subject_id": subject.id,
                     "session_type_code": session_type,
                     "group_id": group.id,
-                    "hours": hours,
+                    "planned_hours": hours,
                     "room_type": room_type_of(subject, session_type) or "",
                 })
     return staff, rows

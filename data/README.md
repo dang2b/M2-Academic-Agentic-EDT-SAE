@@ -77,11 +77,27 @@ Les noms des responsables et des secrétariats, présents dans les fiches et les
 | `genere_room_unavailabilities.csv` | 10 | `room_unavailabilities` | |
 | `genere_user_unavailabilities.csv` | 15413 | `user_unavailabilities` | |
 | `genere_teacher_preferences.csv` | 519 | `teacher_preferences` | |
-| `genere_teaching_assignments.csv` | 9926 | aucune | Affectations (enseignant, matière, type de séance, groupe, heures, type de salle) : la table reste à créer (`docs/todo.md`) |
-| `genere_calendrier.csv` | 20 | aucune | Jours fériés, vacances, examens : la table des jours fériés reste à créer |
+| `genere_teaching_assignments.csv` | 9926 | `teaching_assignments` (PR #52) | `session_type_code` au lieu de `session_type_id` |
+| `genere_calendar_periods.csv` | 16 | `calendar_periods` (PR #52) | `source` en plus : texte de loi, MCCC ou hypothèse |
 | `genere_controle_charge.csv` | 1506 | aucune | Contrôle : heures par semaine de chaque groupe feuille, par semestre |
 
-Les colonnes en plus servent à relire les données ou à les importer. Les codes (`session_type_code`, `role_code`) se résolvent à l'import d'après les données de référence de la migration `0002`.
+Les colonnes en plus servent à relire les données ; le chargement les ignore. Les codes (`session_type_code`, `role_code`) sont remplacés au chargement par les id des données de référence de la migration `0002`.
+
+### Charger les données en base
+
+```bash
+docker compose up -d --build                           # migre la base ; data/ est monté en lecture seule sur /data
+docker compose exec backend python -m load_generated   # charge data/genere_*.csv
+python data/generate.py                                # facultatif, avant le chargement : régénère les CSV (même graine, mêmes fichiers)
+```
+
+`backend/load_generated.py` :
+- remplit chaque table depuis `genere_<table>.csv`, les tables parentes d'abord ;
+- écrit tout en une seule transaction : si une ligne est refusée, rien n'est chargé ;
+- ignore les colonnes de relecture et remplace les codes par les id ;
+- recale les séquences des id, pour que les lignes créées ensuite par l'API ne prennent pas un id déjà chargé ;
+- refuse de charger dans une base déjà remplie. Seules `users` et `user_roles` peuvent déjà contenir des lignes, celles du compte admin de démo. Pour recharger, il faut repartir d'une base vide : `docker compose down -v` supprime toutes les données de la base locale ;
+- signale et ignore un fichier dont la table n'existe pas encore en base : `calendar_periods` et `teaching_assignments` arrivent avec la PR #52.
 
 ### Règles
 
@@ -96,7 +112,7 @@ Les colonnes en plus servent à relire les données ou à les importer. Les code
 - **Enseignants** : ils sont recrutés par composante selon la charge, en heures équivalent TD (1 h de CM = 1,5 h). Un titulaire assure 192 h, un vacataire 64 h, et une recrue sur quatre est vacataire. Chaque affectation (matière, type de séance, groupe) va au premier enseignant de la composante qui a encore de la place, de préférence un enseignant qui a déjà la matière.
 - **Cibles des séances** : un CM s'adresse à la promotion, un TD aux groupes TD et un TP aux groupes TP. À défaut de groupe TP, le TP va aux groupes TD, puis à la promotion. Une matière à choix s'adresse à son groupe OPTION.
 - **Salles** : un TP demande une salle spécialisée quand l'intitulé de la matière le désigne (expressions régulières de `generator/rooms.py`). Les types sont TP_INFO (informatique, données, programmation…), GYMNASE (sport, APS) et TP_LABO (chimie, biologie, physique…). Les autres séances vont en SALLE, ou en AMPHI au-delà de 48 étudiants. Le nombre de salles de chaque type est la charge hebdomadaire du semestre le plus chargé divisée par 42,5 h × 60 % d'occupation, sur 12 semaines d'enseignement. Les capacités suivent les quantiles de la taille des groupes qui utilisent ces salles. Chaque type a ses équipements.
-- **Calendrier 2026-2027** : jours fériés légaux (Code du travail, art. L3133-1) et 8 décembre, Festa di a Nazione (annexe 2 des MCCC). Les dates des semestres (7 septembre au 15 janvier, 18 janvier au 30 juin), des vacances et des examens sont des hypothèses calquées sur un calendrier universitaire courant, et non les dates officielles.
+- **Calendrier 2026-2027** : jours fériés légaux (Code du travail, art. L3133-1) et 8 décembre, Festa di a Nazione (annexe 2 des MCCC). Les dates des semestres (7 septembre au 15 janvier, 18 janvier au 30 juin), des vacances et des examens sont des hypothèses calquées sur un calendrier universitaire courant, et non les dates officielles. Les dates des cours et des examens n'ont pas de table : elles restent dans `SEMESTERS`, dans `generator/calendar.py`.
 - **Indisponibilités et préférences** :
   - chaque vacataire est indisponible deux jours par semaine ;
   - un titulaire sur quatre a une demi-journée de recherche par semaine ;
@@ -146,7 +162,7 @@ Toutes les données réelles viennent de sources publiques. Les pages de l'unive
 
 ### Calendrier
 
-6. Code du travail, article L3133-1 : liste des fêtes légales (`genere_calendrier.csv`, lignes `FERIE`). Fiche du ministère du Travail « Les jours fériés et les ponts » : https://code.travail.gouv.fr/fiche-ministere-travail/les-jours-feries-et-les-ponts
+6. Code du travail, article L3133-1 : liste des fêtes légales (`genere_calendar_periods.csv`, lignes `PUBLIC_HOLIDAY`). Fiche du ministère du Travail « Les jours fériés et les ponts » : https://code.travail.gouv.fr/fiche-ministere-travail/les-jours-feries-et-les-ponts
 
 ### Les 75 PDF de MCCC extraits
 

@@ -42,7 +42,7 @@ def weekly_load(files: dict[str, list[dict]]) -> list[dict]:
     own: dict[tuple[int, int], float] = defaultdict(float)
     for a in files["genere_teaching_assignments.csv"]:
         sem = semester_of[a["subject_id"]]
-        own[(a["group_id"], sem)] += a["hours"] / weeks[sem]
+        own[(a["group_id"], sem)] += a["planned_hours"] / weeks[sem]
     parents = {g["parent_group_id"] for g in groups.values() if g["parent_group_id"]}
     rows = []
     for group in groups.values():

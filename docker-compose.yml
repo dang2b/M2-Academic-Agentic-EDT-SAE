@@ -38,6 +38,7 @@ services:
     # Dev : code monté en volume + rechargement à chaud
     volumes:
       - ./backend:/app
+      - ./data:/data:ro  # generated data, loaded by: docker compose exec backend python -m load_generated
     command: sh -c "alembic upgrade head && python -m seed && exec uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
 
   # Interface web pour explorer la base : docker compose --profile tools up

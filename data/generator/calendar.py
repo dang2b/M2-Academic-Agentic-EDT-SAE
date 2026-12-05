@@ -49,17 +49,15 @@ def public_holidays() -> list[tuple[date, str, str]]:
     return sorted(rows)
 
 
-def calendar_rows() -> list[dict]:
-    rows = [{"date_debut": d, "date_fin": d, "type": "FERIE", "libelle": label, "source": source}
-            for d, label, source in public_holidays()]
-    rows += [{"date_debut": s, "date_fin": e, "type": "VACANCES", "libelle": label, "source": "hypothèse"}
-             for label, s, e in BREAKS]
-    for sem in SEMESTERS:
-        rows.append({"date_debut": sem["teaching"][0], "date_fin": sem["teaching"][1], "type": "ENSEIGNEMENT",
-                     "libelle": f"Cours, {sem['label']}", "source": "hypothèse"})
-        rows.append({"date_debut": sem["exams"][0], "date_fin": sem["exams"][1], "type": "EXAMENS",
-                     "libelle": f"Examens, {sem['label']}", "source": "hypothèse"})
-    return sorted(rows, key=lambda r: r["date_debut"])
+def calendar_period_rows() -> list[dict]:
+    """Rows of the calendar_periods table; teaching and exam dates have no table and stay in SEMESTERS."""
+    periods = [("PUBLIC_HOLIDAY", label, d, d, source) for d, label, source in public_holidays()]
+    periods += [("BREAK", label, start, end, "hypothèse") for label, start, end in BREAKS]
+    return [
+        {"id": i, "academic_year_id": ACADEMIC_YEAR["id"], "period_type": period_type, "label": label,
+         "start_date": start, "end_date": end, "source": source}
+        for i, (period_type, label, start, end, source) in enumerate(sorted(periods, key=lambda p: p[2]), start=1)
+    ]
 
 
 def is_teaching_day(day: date) -> bool:
