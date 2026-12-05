@@ -111,7 +111,20 @@ Les colonnes en plus servent à relire les données ou à les importer. Les code
 
 - `generate.py` échoue si un groupe ne tient dans aucune salle du type demandé.
 - `genere_controle_charge.csv` : 87 couples (groupe, semestre) sur 1506 dépassent 37,5 h par semaine, le maximum avec des séances de 1 h 30. Ils viennent des maquettes elles-mêmes : L1 LEA aux nombreuses options, BUT 1 GEA, DU de préparation aux concours, LP Banque. Ce sont des maquettes `a_verifier` ou des volumes que l'université étale sur plus de semaines. Le plus chargé des enseignants a 21,6 h par semaine.
-- Test de faisabilité avec `dsatur@1` sur la semaine 5 du semestre impair : les heures de chaque affectation sont réparties en séances de 1 h 30, également réparties sur 14 semaines. Toutes les séances sont placées pour Paoli Tech (124), l'IAE (240) et la Faculté des Sciences (997, en 434 s) ; 425 sur 431 pour la Faculté de Droit. La Faculté des Lettres n'a pas été testée.
+- Test de faisabilité avec `dsatur@1`, composante par composante, sur la semaine 5 du semestre impair. Les heures de chaque affectation sont découpées en séances de 1 h 30, réparties également sur 14 semaines, avec une semaine de départ décalée d'une affectation à l'autre. Sans ce décalage, les arrondis tombent sur les mêmes semaines : la Faculté des Lettres passe de 934 à 1541 séances en semaine 5, et 272 restent non placées. Avec le décalage, 2995 séances sur 3004 sont placées :
+
+  | Composante | Séances | Placées | Temps |
+  | :--- | ---: | ---: | ---: |
+  | Faculté des Sciences, Techniques et Santé | 939 | 939 | 303 s |
+  | Faculté des Lettres, Langues, Arts, SHS | 934 | 926 | 354 s |
+  | Faculté de Droit et de Science Politique | 363 | 362 | 62 s |
+  | IUT de Corse | 297 | 297 | 39 s |
+  | IAE Corse | 202 | 202 | 19 s |
+  | INSPÉ de Corse | 142 | 142 | 11 s |
+  | École d'ingénieurs Paoli Tech | 122 | 122 | 9 s |
+  | Service Commun de la Formation Continue | 5 | 5 | 0 s |
+
+  Les 8 séances non placées en Lettres correspondent aux 8 groupes d'options de la L1 LLCER, à qui il faut 26 séances dans une semaine qui n'a que 25 créneaux de 1 h 30.
 
 ## Sources
 
