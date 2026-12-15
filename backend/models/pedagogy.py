@@ -28,6 +28,23 @@ class Semester(Base):
     end_date: Mapped[date]
 
 
+class CalendarPeriod(Base):
+    """Days without classes in an academic year: the generation places no session on them."""
+
+    __tablename__ = "calendar_periods"
+    __table_args__ = (
+        CheckConstraint("end_date >= start_date", name="check"),  # a public holiday lasts one day
+        CheckConstraint("period_type IN ('PUBLIC_HOLIDAY', 'BREAK')", name="period_type_check"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    academic_year_id: Mapped[int] = mapped_column(ForeignKey("academic_years.id", ondelete="CASCADE"))
+    period_type: Mapped[str] = mapped_column(String(20))
+    label: Mapped[str] = mapped_column(String(100))
+    start_date: Mapped[date]
+    end_date: Mapped[date]
+
+
 class Program(Base):
     __tablename__ = "programs"
 
