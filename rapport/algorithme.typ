@@ -123,7 +123,7 @@ Pour mesurer la croissance sans attendre les données réelles, `scheduling/scal
   [*Exposant*], [1,25], [*2,18*], [1,41], [1,20],
 )
 
-L'exposant est celui de $"temps" tilde "séances"^a$, ajusté sur 5 tailles. Le glouton jusqu'à 1 088 séances reste sous 0,11 s ; *DSatur est quadratique* (204 s pour 1 088 séances) : il recalcule le degré de saturation de toutes les séances restantes à chaque placement. Recuit et génétique croissent moins vite que DSatur, mais coûtent de 100 à 120 s dès 544 séances, car chaque évaluation recalcule le score entier. Le recuit garde son avantage de qualité (515 contre 970 pour le génétique, 2 124 pour DSatur). L'ordre de grandeur de DSatur est cohérent avec la mesure de Thomas sur les données réelles (303 s pour 939 séances), non reproduite ici.
+L'exposant est celui de $"temps" tilde "séances"^a$, ajusté sur 5 tailles. Le glouton jusqu'à 1 088 séances reste sous 0,11 s ; *DSatur est quadratique* (204 s pour 1 088 séances) : il recalcule le degré de saturation de toutes les séances restantes à chaque placement. Recuit et génétique croissent moins vite que DSatur, mais coûtent de 100 à 120 s dès 544 séances, car chaque évaluation recalcule le score entier. Le recuit garde son avantage de qualité (515 contre 970 pour le génétique, 2 124 pour DSatur).
 
 *Salles partagées* : à 136 séances, *environ 25 séances restent non placées, quel que soit l'algorithme* (environ 115 à 272 séances) : c'est la capacité des salles qui est saturée, pas une faiblesse d'un algorithme. Le génétique devient très lent (245 s à 272 séances, exposant 2,1 contre 1,2 avec salles propres) parce que ses réparations échouent plus souvent.
 
