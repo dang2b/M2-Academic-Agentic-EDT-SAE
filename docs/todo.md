@@ -86,7 +86,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 
 ## Mesure et architecture agentique
 
-- [ ] Une ligne de journal par tâche, avec l'estimation notée **avant** de commencer.
+- [x] Colonnes `estimation_min` et `temps_revue_min` retirées de `journal/ia.csv` le 2026-12-15 : jamais renseignées (0 ligne sur 37). `dfs.csv` les garde, facultatives (décision des DFS). Pour le journal du groupe DE, les métriques « temps réel contre estimé » (M2) et « temps de relecture et de correction » (M3) ne seront donc pas mesurées ; à dire dans les limites du rapport.
+- [ ] Une ligne de journal par tâche, à chaque tâche terminée.
 - [ ] Questionnaire de la partie IV de `metriques.md` (plaisir, apprentissage, collaboration, relation à l'IA), échelle à 7 points : le rédiger, décider quand le faire passer, et le faire remplir aussi au groupe 2.
 - [x] Script des métriques de la partie II, lancé à chaque CI : `journal/repo_stats.py` (#45). Lignes, fichiers par module, orphelins, tests unitaires et d'intégration, PR fusionnées par semaine, taille des PR, taux de rejet, première soumission acceptée.
 - [ ] Regrouper les PR par sprint plutôt que par semaine, une fois les sprints définis.

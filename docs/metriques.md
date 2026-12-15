@@ -113,13 +113,14 @@ Ces métriques sont déjà mesurées par le journal : une ligne par tâche dans 
 
 | Métrique | Source | État |
 | :--- | :--- | :--- |
-| Temps réel par rapport au temps estimé, par tâche (M2) | `journal/ia.csv` | ✅ |
+| Temps réel par tâche (inclut les prompts, la relecture et les corrections) | `ia.csv` | ✅ |
 | Nombre de tâches, réparties par personne et par module | `ia.csv` → `stats.py` | ✅ |
 | Nombre de commits par personne et par origine (généré, retouché, manuel) | git → `stats.py` | ✅ |
 | Interventions humaines par tâche, taux de réussite sans intervention (M1) | `ia.csv` | ✅ |
-| Temps de mise en place, de revue et de correction du code IA (M3) | `ia.csv` | ✅ |
 | Tours, tokens et coût (équivalent API) par tâche | `journal/tokens.py` | ✅ |
 | Coût fixe de l'architecture agentique (module `infra-agent`) | `ia.csv` → `stats.py` | ✅ |
+
+**Métriques abandonnées dans le journal `ia.csv` le 2026-12-15 : temps estimé (M2) et temps de relecture et de correction (M3).** Leurs colonnes (`estimation_min`, `temps_revue_min`) n'ont été renseignées sur aucune ligne (0 sur 37) : elles ont été retirées de `ia.csv` plutôt que de laisser croire qu'elles sont mesurées. `dfs.csv` les garde, facultatives. Le temps réel par tâche reste mesuré et inclut la relecture et les corrections.
 | Taux de retouche : lignes retouchées / lignes générées (M4) | trailers `IA:` | ✅ |
 | Code IA modifié ou supprimé : part des lignes générées qui ne sont plus dans `HEAD` | `git blame` → `stats.py` | ✅ |
 | Bugs par origine, pour 1000 lignes (M5) | trailer `Corrige:` | ✅ |
