@@ -61,6 +61,29 @@ Les tâches sont confiées une à la fois plutôt qu'en un seul gros prompt : ch
   [Tests, scripts de mesure, documentation], [Choix d'architecture, priorités, validation de chaque tâche],
 )
 
+== Sous-agents utilisables dans le projet
+
+Liste de tous les sous-agents disponibles dans la configuration de Daniel (intégrés à Claude Code, et plugin agent-skills), avec l'usage que le projet peut en faire. La colonne « Statut » distingue ce qui a servi de ce qui reste potentiel : elle est à tenir à jour avec le journal (`sous_agents`, `modele_sous_agents`). Un sous-agent démarre à froid : on lui donne un prompt autonome, et on lui interdit de modifier les fichiers quand il relit.
+
+#table(
+  columns: (auto, auto, 1fr, auto),
+  [Sous-agent], [Origine], [Usage dans le projet], [Statut],
+  [Explore], [Intégré], [Parcours large du dépôt en lecture seule : retrouver où une règle ou une fonction est utilisée, repérer les orphelins, cartographier `backend/` avant un refactor.], [potentiel],
+  [Plan], [Intégré], [Plan d'implémentation avant une grosse tâche : nouvelle version d'algorithme (`greedy@2`, `dsatur@2`), passerelle base ↔ `scheduling/`, déploiement.], [potentiel],
+  [general-purpose], [Intégré], [Recherches en plusieurs étapes et tâches indépendantes : vérifier une source pour le rapport, étudier une donnée publique, lancer une mesure à part.], [potentiel],
+  [claude (catch-all)], [Intégré], [Tâche qui ne rentre dans aucun rôle précis ; sert aussi de base pour une délégation en arrière-plan.], [potentiel],
+  [fork], [Intégré], [Copie de l'agent principal qui hérite de tout le contexte : travail parallèle sur des fichiers disjoints sans réexpliquer la tâche.], [potentiel],
+  [claude-code-guide], [Intégré], [Questions sur Claude Code lui-même (hooks, sous-agents, réglages), par exemple pour les tâches `infra-agent`.], [potentiel],
+  [web-fetch], [Intégré], [Lecture de pages publiques (fiches diplômes, MCCC, documentation de Sonar) quand l'agent n'a pas d'outil de lecture web.], [potentiel],
+  [statusline-setup], [Intégré], [Configuration de la barre d'état de Claude Code. Hors sujet pour le projet : listé par exhaustivité.], [non pertinent],
+  [`agent-skills:code-reviewer`], [Plugin], [Relecture indépendante avant fusion, sur cinq axes (justesse, lisibilité, architecture, sécurité, performance). Obligatoire dès qu'une PR touche plus de quelques fichiers (règle globale de Daniel).], [potentiel],
+  [`agent-skills:security-auditor`], [Plugin], [Revue de sécurité : Dockerfile, authentification JWT et RBAC, dépendances, secrets de la CI, imports CSV. Obligatoire pour tout changement touchant à la sécurité.], [utilisé (Dockerfile, PR \#57)],
+  [`agent-skills:test-engineer`], [Plugin], [Stratégie et écriture de tests : couverture du backend, cas limites des algorithmes, test qui prouve un bug avant son correctif (`Corrige:`).], [potentiel],
+  [`agent-skills:web-performance-auditor`], [Plugin], [Audit de performance du futur front (Core Web Vitals) : pas utilisable avant la création du front par les DFS.], [potentiel (front)],
+)
+
+Parmi ces sous-agents, trois sont les plus probables pour le travail restant : le relecteur avant chaque PR, l'ingénieur test pour les algorithmes, et l'auditeur de sécurité pour l'authentification et le déploiement. Les mesures de temps (benchmark, passage à l'échelle) ne se délèguent pas pendant qu'elles tournent : un sous-agent qui compile ou teste en parallèle fausserait les chronomètres.
+
 == À évaluer ensuite
 
 - *Délégation à des sous-agents* (depuis la mesure de scalabilité) : est-ce qu'elle réduit le nombre d'interventions humaines, le taux de retouche et les bugs, et à quel coût en tokens ? Comparaison des tâches sans sous-agent (toutes les précédentes) et avec sous-agents, dans `stats.py`.

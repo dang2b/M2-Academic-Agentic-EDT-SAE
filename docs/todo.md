@@ -46,7 +46,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] V4 algorithme génétique `genetic@1`, comparé au recuit au même budget d'évaluations : le recuit l'emporte (12,6 contre 21,8 sur `demo`) en deux fois moins de temps.
 - [ ] Piste : `greedy@2` et `dsatur@2`, créneau le moins chargé plutôt que le premier (corrige l'entassement en début de semaine).
 - [x] Passage à l'échelle sur des instances répliquées (`scheduling/scaling.py`, jusqu'à 1 088 séances) : exposants de temps et qualité dans `rapport/algorithme.typ`.
-- [ ] Benchmark des algorithmes sur les données réelles (PR #44, Thomas) : qualité et temps selon la taille.
+- [x] Benchmark des algorithmes sur les données générées (PR #44) : 52, 835 et 2 615 séances, `scheduling/real_data.py`, résultats dans `rapport/algorithme.typ`. Le recuit n'est pas mesuré sur 2 615 séances (voir `dsatur@2`).
+- [ ] `dsatur@2` : mise à jour incrémentale des placements possibles (DSatur met 975 s sur 2 615 séances), puis recuit sur l'instance complète.
 - Questions restantes :
   - Examens, rattrapages, changements en cours de semestre : générés ou saisis à la main ?
   - Correction manuelle après génération : comment garantir qu'elle ne casse pas les contraintes ?
@@ -72,7 +73,7 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] Premier relevé SonarQube (2026-12-04), outillé par `journal/sonar_stats.py` : dette 0 min (note A), duplication 0 %, couverture 97,7 %, sécurité D (4 alertes sur le `Dockerfile`). Détail dans `docs/metriques.md` et `rapport/donnees/`.
 - [x] Dans SonarQube Cloud, renommer la branche principale `main` en `dev` (fait le 2026-12-15) (Administration → Branches and Pull Requests) : l'offre gratuite n'analyse que la branche principale et les PR, et le tableau de bord doit suivre `dev` (admin : Daniel).
 - [x] Corriger les 4 alertes de sécurité du `Dockerfile` avant le déploiement : utilisateur non `root`, copie explicite des fichiers utiles, dépendances verrouillées avec hachages (`requirements*.lock`), `--only-binary` (à confirmer par la prochaine analyse Sonar).
-- [ ] Décider d'un seuil de qualité avant de rendre l'analyse SonarQube bloquante.
+- [x] Quality gate SonarQube : on garde celle par défaut (« Sonar way », nouveau code) pour l'instant, non bloquante (décidé par Daniel le 2026-12-15). À revoir avec le groupe 2 si l'on veut une gate commune, ou avant de la rendre bloquante.
 - [ ] Déploiement (CD sur push `main`) :
   - [x] Secrets du dépôt : `GHCR_USERNAME`, `GHCR_PAT`, `SERVER_IP`, `SERVER_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`. Testés le 2026-11-05 par un workflow temporaire (connexion ghcr et SSH en vérification stricte).
   - [ ] Workflow `.github/workflows/deploy.yml` sur push `main` : build de l'image, push sur ghcr, puis en SSH sur le VPS `docker compose pull && docker compose up -d`.
