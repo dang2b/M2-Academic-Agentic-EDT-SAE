@@ -44,7 +44,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] Définition d'un trou revue : l'attente entre le matin et l'après-midi compte, pause de midi exclue (le recuit exploitait l'ancienne définition).
 - [x] V4 algorithme génétique `genetic@1`, comparé au recuit au même budget d'évaluations : le recuit l'emporte (12,6 contre 21,8 sur `demo`) en deux fois moins de temps.
 - [ ] Piste : `greedy@2` et `dsatur@2`, créneau le moins chargé plutôt que le premier (corrige l'entassement en début de semaine).
-- [ ] Benchmark des algorithmes sur les instances générées : qualité et temps selon la taille.
+- [x] Passage à l'échelle sur des instances répliquées (`scheduling/scaling.py`, jusqu'à 1 088 séances) : exposants de temps et qualité dans `rapport/algorithme.typ`.
+- [ ] Benchmark des algorithmes sur les données réelles (PR #44, Thomas) : qualité et temps selon la taille.
 - Questions restantes :
   - Examens, rattrapages, changements en cours de semestre : générés ou saisis à la main ?
   - Correction manuelle après génération : comment garantir qu'elle ne casse pas les contraintes ?
@@ -68,8 +69,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] CI obligatoire avant fusion : contrôle `backend` requis dans le ruleset de `main` et `dev` (2026-12-04).
 - [x] SonarQube Cloud branché en CI sur chaque PR (secret `SONAR_TOKEN`, analyse automatique désactivée, action v6), avec la couverture de pytest (#34).
 - [x] Premier relevé SonarQube (2026-12-04), outillé par `journal/sonar_stats.py` : dette 0 min (note A), duplication 0 %, couverture 97,7 %, sécurité D (4 alertes sur le `Dockerfile`). Détail dans `docs/metriques.md` et `rapport/donnees/`.
-- [ ] Dans SonarQube Cloud, renommer la branche principale `main` en `dev` (Administration → Branches and Pull Requests) : l'offre gratuite n'analyse que la branche principale et les PR, et le tableau de bord doit suivre `dev` (admin : Daniel).
-- [ ] Corriger les 4 alertes de sécurité du `Dockerfile` avant le déploiement : utilisateur non `root`, copie explicite des fichiers utiles, dépendances verrouillées, `--only-binary`.
+- [x] Dans SonarQube Cloud, renommer la branche principale `main` en `dev` (fait le 2026-12-15) (Administration → Branches and Pull Requests) : l'offre gratuite n'analyse que la branche principale et les PR, et le tableau de bord doit suivre `dev` (admin : Daniel).
+- [x] Corriger les 4 alertes de sécurité du `Dockerfile` avant le déploiement : utilisateur non `root`, copie explicite des fichiers utiles, dépendances verrouillées avec hachages (`requirements*.lock`), `--only-binary` (à confirmer par la prochaine analyse Sonar).
 - [ ] Décider d'un seuil de qualité avant de rendre l'analyse SonarQube bloquante.
 - [ ] Déploiement (CD sur push `main`) :
   - [x] Secrets du dépôt : `GHCR_USERNAME`, `GHCR_PAT`, `SERVER_IP`, `SERVER_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`. Testés le 2026-11-05 par un workflow temporaire (connexion ghcr et SSH en vérification stricte).
@@ -86,7 +87,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 
 ## Mesure et architecture agentique
 
-- [ ] Une ligne de journal par tâche, avec l'estimation notée **avant** de commencer.
+- [x] Colonnes `estimation_min` et `temps_revue_min` retirées de `journal/ia.csv` le 2026-12-15 : jamais renseignées (0 ligne sur 37). `dfs.csv` les garde, facultatives (décision des DFS). Pour le journal du groupe DE, les métriques « temps réel contre estimé » (M2) et « temps de relecture et de correction » (M3) ne seront donc pas mesurées ; à dire dans les limites du rapport.
+- [ ] Une ligne de journal par tâche, à chaque tâche terminée.
 - [ ] Questionnaire de la partie IV de `metriques.md` (plaisir, apprentissage, collaboration, relation à l'IA), échelle à 7 points : le rédiger, décider quand le faire passer, et le faire remplir aussi au groupe 2.
 - [x] Script des métriques de la partie II, lancé à chaque CI : `journal/repo_stats.py` (#45). Lignes, fichiers par module, orphelins, tests unitaires et d'intégration, PR fusionnées par semaine, taille des PR, taux de rejet, première soumission acceptée.
 - [ ] Regrouper les PR par sprint plutôt que par semaine, une fois les sprints définis.
