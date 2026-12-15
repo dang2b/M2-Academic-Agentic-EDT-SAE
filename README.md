@@ -28,6 +28,8 @@ docker compose up --build
 
 Si un port est déjà pris, copiez `.env.example` en `.env` et changez `POSTGRES_PORT` ou `API_PORT`.
 
+Production : https://sae.wadd.fr, déployée automatiquement à chaque fusion sur `main` (voir [`docs/deploiement.md`](docs/deploiement.md)).
+
 ### Base de données
 
 Le schéma est défini par les modèles SQLAlchemy (`backend/models/`) et appliqué par les migrations Alembic (`backend/migrations/versions/`). Au démarrage, le backend applique les migrations en attente (`alembic upgrade head`) : il n'y a pas besoin de recréer la base après une modification du schéma.

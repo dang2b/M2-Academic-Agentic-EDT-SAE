@@ -44,7 +44,7 @@ python -m scheduling.benchmark -i real_small real_medium -a greedy@1 annealing@1
 
 ## Stack
 
-FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, pytest. Configuration par variables d'environnement (`backend/config.py`). JWT + RBAC (pas encore implémenté). Docker compose. Front : React/Next.js + Tailwind + shadcn/ui (pas encore créé, géré par les DFS). Déploiement prévu, pas encore en place : sur push `main`, GitHub Actions construit les images, les pousse sur ghcr et les déploie sur un VPS (docker compose).
+FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, pytest. Configuration par variables d'environnement (`backend/config.py`). JWT + RBAC (pas encore implémenté). Docker compose. Front : React/Next.js + Tailwind + shadcn/ui (pas encore créé, géré par les DFS). Déploiement continu sur https://sae.wadd.fr : après la CI d'un push sur `main`, `.github/workflows/deploy.yml` construit l'image arm64, la pousse sur ghcr et la lance sur le VPS derrière Traefik (`docker-compose.prod.yml`, voir `docs/deploiement.md`).
 
 ## Conventions de code
 
