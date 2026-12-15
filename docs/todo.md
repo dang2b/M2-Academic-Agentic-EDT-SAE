@@ -44,7 +44,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] Définition d'un trou revue : l'attente entre le matin et l'après-midi compte, pause de midi exclue (le recuit exploitait l'ancienne définition).
 - [x] V4 algorithme génétique `genetic@1`, comparé au recuit au même budget d'évaluations : le recuit l'emporte (12,6 contre 21,8 sur `demo`) en deux fois moins de temps.
 - [ ] Piste : `greedy@2` et `dsatur@2`, créneau le moins chargé plutôt que le premier (corrige l'entassement en début de semaine).
-- [ ] Benchmark des algorithmes sur les instances générées : qualité et temps selon la taille.
+- [x] Passage à l'échelle sur des instances répliquées (`scheduling/scaling.py`, jusqu'à 1 088 séances) : exposants de temps et qualité dans `rapport/algorithme.typ`.
+- [ ] Benchmark des algorithmes sur les données réelles (PR #44, Thomas) : qualité et temps selon la taille.
 - Questions restantes :
   - Examens, rattrapages, changements en cours de semestre : générés ou saisis à la main ?
   - Correction manuelle après génération : comment garantir qu'elle ne casse pas les contraintes ?
