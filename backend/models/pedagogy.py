@@ -1,8 +1,8 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, ForeignKey, Numeric, String, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import CheckConstraint, ForeignKey, Numeric, String, UniqueConstraint, func, select
+from sqlalchemy.orm import Mapped, column_property, mapped_column, relationship
 
 from models.base import Base
 
@@ -69,6 +69,16 @@ class SubjectVolume(Base):
     session_type_id: Mapped[int] = mapped_column(ForeignKey("session_types.id", ondelete="RESTRICT"))
     planned_hours: Mapped[Decimal] = mapped_column(Numeric(6, 2))
 
+    session_type: Mapped[SessionType] = relationship(viewonly=True, lazy="raise")
+
+    @property
+    def session_type_code(self) -> str:
+        return self.session_type.code
+
+    @property
+    def session_type_label(self) -> str:
+        return self.session_type.label
+
 
 class Group(Base):
     __tablename__ = "groups"
@@ -86,3 +96,9 @@ class StudentGroup(Base):
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     group_id: Mapped[int] = mapped_column(ForeignKey("groups.id", ondelete="CASCADE"), primary_key=True)
+
+
+# Direct enrolments only (subgroups excluded), computed in the same query as the group
+Group.student_count = column_property(
+    select(func.count()).where(StudentGroup.group_id == Group.id).correlate_except(StudentGroup).scalar_subquery()
+)

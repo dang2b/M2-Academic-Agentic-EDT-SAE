@@ -27,6 +27,11 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sae}:${POSTGRES_PASSWORD:-sae}@db:5432/${POSTGRES_DB:-sae}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      # Signing key of the tokens. Development default only: set a random value on the VPS
+      JWT_SECRET: ${JWT_SECRET:-local-development-key-never-use-in-production}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-30}
+      REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-7}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Paris}
       # Local demo account only: never set these on the VPS
       DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-admin@example.com}
       DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-admin1234}

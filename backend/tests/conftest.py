@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from config import settings
 from db import get_session
 from main import app
+from tests.factories import Campus, headers, make_campus, make_user
 
 ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 
@@ -51,14 +52,38 @@ def session(engine: Engine) -> Iterator[Session]:
     with engine.connect() as connection:
         transaction = connection.begin()
         # Route commits only release a savepoint: the outer transaction is rolled back below.
-        with Session(bind=connection, join_transaction_mode="create_savepoint") as test_session:
+        # expire_on_commit=False, as in db.SessionLocal
+        with Session(bind=connection, join_transaction_mode="create_savepoint", expire_on_commit=False) as test_session:
             yield test_session
         transaction.rollback()
 
 
 @pytest.fixture
 def client(session: Session) -> Iterator[TestClient]:
-    app.dependency_overrides[get_session] = lambda: session
+    def shared_session() -> Iterator[Session]:
+        try:
+            yield session
+        except Exception:
+            session.rollback()  # what closing the session does outside the tests
+            raise
+
+    app.dependency_overrides[get_session] = shared_session
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def campus(session: Session) -> Campus:
+    return make_campus(session)
+
+
+@pytest.fixture
+def admin(session: Session) -> dict[str, str]:
+    """Authorization headers of an administrator."""
+    return headers(make_user(session, "ADMIN"))
+
+
+@pytest.fixture
+def student(session: Session) -> dict[str, str]:
+    return headers(make_user(session, "STUDENT"))

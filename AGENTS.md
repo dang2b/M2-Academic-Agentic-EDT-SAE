@@ -37,7 +37,7 @@ python journal/sonar_stats.py             # dette technique depuis SonarQube Clo
 
 ## Stack
 
-FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, pytest. Configuration par variables d'environnement (`backend/config.py`). JWT + RBAC (pas encore implémenté). Docker compose. Front : React/Next.js + Tailwind + shadcn/ui (pas encore créé, géré par les DFS). Déploiement prévu, pas encore en place : sur push `main`, GitHub Actions construit les images, les pousse sur ghcr et les déploie sur un VPS (docker compose).
+FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, pytest. Configuration par variables d'environnement (`backend/config.py`). JWT + RBAC (`backend/security.py`, `backend/dependencies.py` ; `JWT_SECRET` obligatoire). Docker compose. Front : React/Next.js + Tailwind + shadcn/ui (pas encore créé, géré par les DFS). Déploiement prévu, pas encore en place : sur push `main`, GitHub Actions construit les images, les pousse sur ghcr et les déploie sur un VPS (docker compose).
 
 ## Conventions de code
 
@@ -47,6 +47,7 @@ FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, py
   - `backend/repositories/<domaine>.py` : tout l'accès à la base, via SQLAlchemy. Un repository ne commite jamais ;
   - `backend/models/<domaine>.py` : modèles SQLAlchemy, source de vérité du schéma. Un nouveau module s'importe dans `models/__init__.py`, sinon Alembic ne le voit pas ;
   - `backend/schemas/<domaine>.py` : modèles Pydantic, séparés en entrée (`XCreate`, `XUpdate`) et en sortie (`XOut`) ;
+  - `backend/services/` : règles métier partagées, ni HTTP ni accès direct simple à la base (conflits, créneaux disponibles, iCal) ;
   - `backend/scheduling/` : algorithmes de génération en Python pur, sans import de FastAPI ni de SQLAlchemy. Ils prennent des données en mémoire et rendent une solution, ce qui permet de les tester et de les benchmarker sans base.
 - La session SQLAlchemy et l'utilisateur courant sont injectés par `Depends`, jamais lus dans une variable globale ni décodés à la main dans chaque route.
 - Une écriture sur plusieurs tables (une séance avec ses `session_teachers` et `session_groups`) se fait en une seule transaction, contrôle de conflits compris : le router appelle `session.commit()` une seule fois, après tous les appels aux repositories.

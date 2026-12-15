@@ -26,6 +26,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://sae:sae@localhost:5432/sae
+      JWT_SECRET: ci-only-key-signing-test-tokens-nothing-else
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}  # empty until the secret is set
     steps:
       - uses: actions/checkout@v4

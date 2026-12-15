@@ -49,6 +49,10 @@ Données présentes après le démarrage :
 
 Pour repartir d'une base vide : `docker compose down -v` (supprime les données), puis `docker compose up`.
 
+### Authentification
+
+Se connecter avec `POST /auth/login`, puis envoyer l'`access_token` reçu dans l'en-tête `Authorization: Bearer <token>` (bouton « Authorize » dans `/docs`). La clé de signature vient de `JWT_SECRET` : le compose de dev en fournit une, à remplacer par une valeur aléatoire en production (voir `.env.example`).
+
 ### Backend
 
 Le code est rechargé automatiquement à chaque sauvegarde. Pour ajouter une dépendance Python : l'ajouter dans `backend/requirements.txt` (ou `requirements-dev.txt` pour un outil de test), puis `docker compose up --build`.
@@ -67,6 +71,7 @@ backend/           API FastAPI
   main.py          création de l'application, montage des routers
   routers/         HTTP : validation, codes de retour
   repositories/    accès à la base (SQLAlchemy)
+  services/        règles métier : conflits, créneaux disponibles, iCal, tokens révoqués
   schemas/         modèles Pydantic d'entrée et de sortie
   models/          modèles SQLAlchemy : schéma de la base (source de vérité)
   migrations/      migrations Alembic
