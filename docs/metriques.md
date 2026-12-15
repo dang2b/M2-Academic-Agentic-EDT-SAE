@@ -89,8 +89,13 @@ Commande : `python journal/sonar_stats.py -o rapport/donnees/sonarqube-<date>.js
 | Date | SQALE index | Debt ratio | Note SQALE | Fiabilité | Sécurité | Duplication | Complexité cognitive | Couverture |
 | :--- | ---: | ---: | :---: | :---: | :---: | ---: | ---: | ---: |
 | 2026-12-04 | 0 min | 0,0 % | A | A | D | 0,0 % | 331 | 97,7 % (PR) |
+| 2026-12-15 | 0 min | 0,0 % | A | A | A | 0,0 % | 329 | 96,3 % (dev) |
 
 Le 2026-12-04 : la branche principale vue par SonarQube est `main`, analysée avant la CI (analyse automatique, sans couverture) ; la couverture vient des analyses de PR. La note de sécurité D vient de 4 alertes sur `backend/Dockerfile` (image lancée en `root`, copie récursive de tout le dossier, dépendances non verrouillées, installation sans `--only-binary`).
+
+Le 2026-12-15 : la branche principale vue par SonarQube est désormais `dev` (renommée par Daniel), et la couverture vient d'une analyse de la CI. La note de sécurité est revenue à A : le Dockerfile a été corrigé (utilisateur non `root`, copie explicite des fichiers, dépendances verrouillées avec hachages, `--only-binary`). Relevé : `rapport/donnees/sonarqube-2026-12-15.json`.
+
+**Quality gate** : l'équipe garde celle par défaut de SonarQube Cloud (« Sonar way », appliquée au nouveau code), non bloquante (décision de Daniel, 2026-12-15). Pour que la comparaison de la dette entre approche classique et agentique tienne, le groupe 2 doit utiliser la même : à confirmer avec lui.
 
 ## IV) Qualitatif social / psychologique
 

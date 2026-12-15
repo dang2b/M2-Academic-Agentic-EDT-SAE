@@ -71,6 +71,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] CI obligatoire avant fusion : contrôle `backend` requis dans le ruleset de `main` et `dev` (2026-12-04).
 - [x] SonarQube Cloud branché en CI sur chaque PR (secret `SONAR_TOKEN`, analyse automatique désactivée, action v6), avec la couverture de pytest (#34).
 - [x] Premier relevé SonarQube (2026-12-04), outillé par `journal/sonar_stats.py` : dette 0 min (note A), duplication 0 %, couverture 97,7 %, sécurité D (4 alertes sur le `Dockerfile`). Détail dans `docs/metriques.md` et `rapport/donnees/`.
+- [x] Second relevé SonarQube (2026-12-15) : dette 0 min (A), duplication 0 %, couverture 96,3 %, sécurité revenue à A après la correction du Dockerfile. `docs/metriques.md` et la ligne CI d'`AGENTS.md` sont à jour.
+- [ ] Confirmer avec le groupe 2 qu'il garde aussi « Sonar way » (comparaison de la dette entre approches).
 - [x] Dans SonarQube Cloud, renommer la branche principale `main` en `dev` (fait le 2026-12-15) (Administration → Branches and Pull Requests) : l'offre gratuite n'analyse que la branche principale et les PR, et le tableau de bord doit suivre `dev` (admin : Daniel).
 - [x] Corriger les 4 alertes de sécurité du `Dockerfile` avant le déploiement : utilisateur non `root`, copie explicite des fichiers utiles, dépendances verrouillées avec hachages (`requirements*.lock`), `--only-binary` (à confirmer par la prochaine analyse Sonar).
 - [x] Quality gate SonarQube : on garde celle par défaut (« Sonar way », nouveau code) pour l'instant, non bloquante (décidé par Daniel le 2026-12-15). À revoir avec le groupe 2 si l'on veut une gate commune, ou avant de la rendre bloquante.
