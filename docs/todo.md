@@ -28,10 +28,11 @@
 Décisions prises (détail dans `rapport/algorithme.typ`) : du lundi au vendredi, 8 h 30–12 h et 13 h 30–18 h 30, pas de 30 min, cours de 1 h ou 1 h 30 ; génération semaine par semaine ; trous pénalisés en priorité (1 point si moins d'une heure, 3 par heure sinon) ; pas de solveur externe (OR-Tools) pour l'instant.
 
 Données :
-- [ ] Table des **affectations d'enseignement** (prof, matière, type de séance, groupe, durée), avec sa migration et sa ligne de changelog : entrée principale de la génération.
-- [ ] Table des jours fériés, avec sa migration.
-- [ ] Répartition des volumes horaires du semestre en séances à placer, semaine par semaine, jours fériés exclus.
-- [ ] Générateur de jeux de données (petit, moyen, grand), écrits en instances JSON dans `backend/scheduling/instances/`.
+- [x] Table des **affectations d'enseignement** `teaching_assignments` (prof, matière, type de séance, groupe, heures, type de salle demandé), avec sa migration et sa ligne de changelog (`proposé`, à valider par Daniel) : entrée principale de la génération.
+- [x] Table des jours fériés et des vacances, `calendar_periods`, avec sa migration (ligne `proposé` du changelog, à valider par Daniel).
+- [ ] Répartition des volumes horaires du semestre en séances à placer, semaine par semaine, jours fériés exclus. Décaler la semaine de départ d'une affectation à l'autre : sinon les arrondis s'additionnent sur les mêmes semaines (+65 % de séances en Lettres sur `data/genere_*.csv`).
+- [x] Données de test réalistes (#44) : maquettes publiques de l'Università di Corsica, et données générées pour toutes les autres tables (`data/genere_*.csv`, `python data/generate.py`). Elles comprennent les affectations, les salles typées et le calendrier 2026-2027. Chargement en base : `python -m load_generated`.
+- [ ] Générateur de jeux de données (petit, moyen, grand), écrits en instances JSON dans `backend/scheduling/instances/` : à tirer de `data/genere_*.csv`.
 - [ ] Passerelle base ↔ modèle : charger la base dans `scheduling/`, réécrire la solution sous forme de séances.
 
 Algorithmes (`backend/scheduling/`, Python pur) :
@@ -44,7 +45,9 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] Définition d'un trou revue : l'attente entre le matin et l'après-midi compte, pause de midi exclue (le recuit exploitait l'ancienne définition).
 - [x] V4 algorithme génétique `genetic@1`, comparé au recuit au même budget d'évaluations : le recuit l'emporte (12,6 contre 21,8 sur `demo`) en deux fois moins de temps.
 - [ ] Piste : `greedy@2` et `dsatur@2`, créneau le moins chargé plutôt que le premier (corrige l'entassement en début de semaine).
-- [ ] Benchmark des algorithmes sur les instances générées : qualité et temps selon la taille.
+- [x] Passage à l'échelle sur des instances répliquées (`scheduling/scaling.py`, jusqu'à 1 088 séances) : exposants de temps et qualité dans `rapport/algorithme.typ`.
+- [x] Benchmark des algorithmes sur les données générées (PR #44) : 52, 835 et 2 615 séances, `scheduling/real_data.py`, résultats dans `rapport/algorithme.typ`. Le recuit n'est pas mesuré sur 2 615 séances (voir `dsatur@2`).
+- [ ] `dsatur@2` : mise à jour incrémentale des placements possibles (DSatur met 975 s sur 2 615 séances), puis recuit sur l'instance complète.
 - Questions restantes :
   - Examens, rattrapages, changements en cours de semestre : générés ou saisis à la main ?
   - Correction manuelle après génération : comment garantir qu'elle ne casse pas les contraintes ?
@@ -68,25 +71,29 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] CI obligatoire avant fusion : contrôle `backend` requis dans le ruleset de `main` et `dev` (2026-12-04).
 - [x] SonarQube Cloud branché en CI sur chaque PR (secret `SONAR_TOKEN`, analyse automatique désactivée, action v6), avec la couverture de pytest (#34).
 - [x] Premier relevé SonarQube (2026-12-04), outillé par `journal/sonar_stats.py` : dette 0 min (note A), duplication 0 %, couverture 97,7 %, sécurité D (4 alertes sur le `Dockerfile`). Détail dans `docs/metriques.md` et `rapport/donnees/`.
-- [ ] Dans SonarQube Cloud, renommer la branche principale `main` en `dev` (Administration → Branches and Pull Requests) : l'offre gratuite n'analyse que la branche principale et les PR, et le tableau de bord doit suivre `dev` (admin : Daniel).
-- [ ] Corriger les 4 alertes de sécurité du `Dockerfile` avant le déploiement : utilisateur non `root`, copie explicite des fichiers utiles, dépendances verrouillées, `--only-binary`.
-- [ ] Décider d'un seuil de qualité avant de rendre l'analyse SonarQube bloquante.
-- [ ] Déploiement (CD sur push `main`) :
+- [x] Second relevé SonarQube (2026-12-15) : dette 0 min (A), duplication 0 %, couverture 96,3 %, sécurité revenue à A après la correction du Dockerfile. `docs/metriques.md` et la ligne CI d'`AGENTS.md` sont à jour.
+- [ ] Confirmer avec le groupe 2 qu'il garde aussi « Sonar way » (comparaison de la dette entre approches).
+- [x] Dans SonarQube Cloud, renommer la branche principale `main` en `dev` (fait le 2026-12-15) (Administration → Branches and Pull Requests) : l'offre gratuite n'analyse que la branche principale et les PR, et le tableau de bord doit suivre `dev` (admin : Daniel).
+- [x] Corriger les 4 alertes de sécurité du `Dockerfile` avant le déploiement : utilisateur non `root`, copie explicite des fichiers utiles, dépendances verrouillées avec hachages (`requirements*.lock`), `--only-binary` (à confirmer par la prochaine analyse Sonar).
+- [x] Quality gate SonarQube : on garde celle par défaut (« Sonar way », nouveau code) pour l'instant, non bloquante (décidé par Daniel le 2026-12-15). À revoir avec le groupe 2 si l'on veut une gate commune, ou avant de la rendre bloquante.
+- [ ] Déploiement (CD sur push `main`, #27), détail dans `docs/deploiement.md` :
   - [x] Secrets du dépôt : `GHCR_USERNAME`, `GHCR_PAT`, `SERVER_IP`, `SERVER_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`. Testés le 2026-11-05 par un workflow temporaire (connexion ghcr et SSH en vérification stricte).
-  - [ ] Workflow `.github/workflows/deploy.yml` sur push `main` : build de l'image, push sur ghcr, puis en SSH sur le VPS `docker compose pull && docker compose up -d`.
-  - [ ] Image construite pour `linux/arm64` : le VPS est en `aarch64` (Oracle Ampere A1), alors que les runners GitHub par défaut sont en x86_64. Prendre le runner `ubuntu-24.04-arm` ou `docker buildx --platform linux/arm64`.
-  - [ ] `docker-compose` de production : image ghcr, pas de port Postgres exposé, pas de seed ni de compte de démo, pas de `--reload` ni de code monté. API sur `127.0.0.1:8000` (port libre sur le VPS).
-  - [ ] Préparer le VPS : dossier du projet, `.env` hors GitHub (`POSTGRES_PASSWORD` fort, `CORS_ORIGINS`, plus tard le secret JWT), `docker login ghcr.io` si le package est privé.
-  - [ ] Package ghcr (`ghcr.io/dang2b/...`) public, ou lié au dépôt avec héritage des droits : sinon le `GHCR_PAT` de Thomas ne peut pas le télécharger. À vérifier après le premier push.
-  - [ ] Vhost nginx (déjà installé sur l'hôte) vers `127.0.0.1:8000`, nom de domaine, HTTPS.
+  - [x] Workflow `.github/workflows/deploy.yml` : build, push sur ghcr, puis en SSH `docker compose pull` et `up -d --wait`, puis appel de `/health` en public.
+  - [x] Image construite pour `linux/arm64` sur le runner `ubuntu-24.04-arm` : le VPS est en `aarch64` (Oracle Ampere A1). Verrou des dépendances vérifié en arm64 par un build sur le VPS.
+  - [x] `docker-compose.prod.yml` : image ghcr, Postgres sur un réseau interne sans port publié, pas de seed ni de compte de démo, pas de `--reload` ni de code monté, backend en lecture seule et sans capacités.
+  - [x] VPS préparé le 2026-12-15 : `/mnt/stockage/www/sae/`, `.env` hors GitHub (mode 600, `POSTGRES_PASSWORD` aléatoire). Identifiants ghcr isolés dans le dossier du projet et effacés après chaque `pull`.
+  - [ ] Package ghcr lié au dépôt (label `org.opencontainers.image.source`) : vérifier après le premier déploiement que le `GHCR_PAT` peut le télécharger, sinon le rendre public.
+  - [x] Exposition via le Traefik du VPS (plus de nginx sur l'hôte) : `https://sae.wadd.fr`, certificat Cloudflare, accès direct à l'origine refusé.
   - [x] Protection de `main` et `dev` (ruleset GitHub : PR obligatoire, pas de force push ni de suppression), mise en place le 2026-11-06.
-  - [ ] Tests obligatoires avant le déploiement.
+  - [x] Tests obligatoires avant le déploiement : le workflow ne part qu'après la réussite de la CI sur le push vers `main`.
   - [ ] Sauvegardes de la base (`pg_dump` planifié).
+  - [ ] Secret JWT dans le `.env` du serveur quand l'authentification sera en place.
 - [ ] Tests e2e.
 
 ## Mesure et architecture agentique
 
-- [ ] Une ligne de journal par tâche, avec l'estimation notée **avant** de commencer.
+- [x] Colonnes `estimation_min` et `temps_revue_min` retirées de `journal/ia.csv` le 2026-12-15 : jamais renseignées (0 ligne sur 37). `dfs.csv` les garde, facultatives (décision des DFS). Pour le journal du groupe DE, les métriques « temps réel contre estimé » (M2) et « temps de relecture et de correction » (M3) ne seront donc pas mesurées ; à dire dans les limites du rapport.
+- [ ] Une ligne de journal par tâche, à chaque tâche terminée.
 - [ ] Questionnaire de la partie IV de `metriques.md` (plaisir, apprentissage, collaboration, relation à l'IA), échelle à 7 points : le rédiger, décider quand le faire passer, et le faire remplir aussi au groupe 2.
 - [x] Script des métriques de la partie II, lancé à chaque CI : `journal/repo_stats.py` (#45). Lignes, fichiers par module, orphelins, tests unitaires et d'intégration, PR fusionnées par semaine, taille des PR, taux de rejet, première soumission acceptée.
 - [ ] Regrouper les PR par sprint plutôt que par semaine, une fois les sprints définis.

@@ -108,6 +108,48 @@ Instances : `demo` est une semaine réaliste d'une promo de L3 (34 séances, 7 p
 
 Les jeux de données de tailles croissantes viendront du générateur.
 
+== Passage à l'échelle
+
+Pour mesurer la croissance sans attendre les données réelles, `scheduling/scaling.py` réplique l'instance `demo` $k$ fois (chaque copie a ses groupes, profs et séances). Deux variantes : *salles propres* (chaque copie a ses salles, la difficulté par copie reste celle de `demo`) et *salles partagées* (les copies se disputent les mêmes salles, le problème durcit en grandissant). Un seul cœur, exécutions en série, 3 graines pour les algorithmes aléatoires ; données dans `rapport/donnees/scalabilite-*.csv`.
+
+*Salles propres* (temps en secondes, score souple entre parenthèses ; toutes les séances placées, aucune violation) :
+
+#table(
+  columns: (auto, auto, auto, auto, auto),
+  [Séances], [`greedy@1`], [`dsatur@1`], [`annealing@1`], [`genetic@1`],
+  [34], [0,001 (132,6)], [0,09 (140,2)], [2,1 (12,1)], [4,3 (18,7)],
+  [136], [0,005 (549,9)], [1,7 (553,6)], [7,8 (76,1)], [13,5 (161,7)],
+  [544], [0,03 (2196)], [37,8 (2124)], [104,8 (515)], [120,3 (970)],
+  [*Exposant*], [1,25], [*2,18*], [1,41], [1,20],
+)
+
+L'exposant est celui de $"temps" tilde "séances"^a$, ajusté sur 5 tailles. Le glouton jusqu'à 1 088 séances reste sous 0,11 s ; *DSatur est quadratique* (204 s pour 1 088 séances) : il recalcule le degré de saturation de toutes les séances restantes à chaque placement. Recuit et génétique croissent moins vite que DSatur, mais coûtent de 100 à 120 s dès 544 séances, car chaque évaluation recalcule le score entier. Le recuit garde son avantage de qualité (515 contre 970 pour le génétique, 2 124 pour DSatur).
+
+*Salles partagées* : à 136 séances, *environ 25 séances restent non placées, quel que soit l'algorithme* (environ 115 à 272 séances) : c'est la capacité des salles qui est saturée, pas une faiblesse d'un algorithme. Le génétique devient très lent (245 s à 272 séances, exposant 2,1 contre 1,2 avec salles propres) parce que ses réparations échouent plus souvent.
+
+Limites : les copies sont indépendantes (les vraies promos partagent des profs et des cours), une seule machine (un portable avec d'autres programmes ouverts), peu de graines, et l'exposant d'une mesure sur 4 à 6 tailles reste indicatif. Les données générées de Thomas sont mesurées dans la section suivante.
+
+== Sur les données générées de l'Université de Corse
+
+`scheduling/real_data.py` construit la semaine du 2 au 6 novembre 2026 (8#super[e] semaine d'enseignement du semestre 1, sans jour férié) à partir de `data/genere_*.csv`, sans base de données : 207 salles, et pour chaque affectation, un nombre de séances de 1 h 30 qui répartit ses heures sur les semaines du semestre (arrondi cumulé, décalé d'une affectation à l'autre). Trois périmètres : le *Master Informatique* (52 séances, 4 groupes), la *Faculté des Sciences, Techniques et Santé* (835 séances, 168 groupes) et *toute l'université* (2 615 séances, 643 groupes, 691 enseignants). Aucune séance n'est sans salle possible (capacité ou type). Les indisponibilités des enseignants et des salles de la semaine sont reprises.
+
+#table(
+  columns: (auto, auto, auto, auto, auto),
+  [Instance], [`greedy@1`], [`dsatur@1`], [`annealing@1`], [`genetic@1`],
+  [Master Informatique (52)], [0,003 s ; 94,8], [0,19 s ; 97,8], [2,2 s ; *23,2*], [4,6 s ; 38,4],
+  [Sciences (835)], [0,04 s ; *1 non placée*], [68 s ; 2 560], [176 s ; *935*], [189 s ; 1 476],
+  [Université (2 615)], [0,15 s ; *4 non placées*], [975 s ; 9 924], [non mesuré], [non mesuré],
+)
+
+Temps de calcul, puis score souple. Le hasard est invalide partout (60 violations dures sur 52 séances, 1 159 sur 835). Moyennes sur 5 graines pour l'instance de 52 séances, 3 pour le recuit et le génétique sur 835 séances (limite de 300 s), une exécution pour les algorithmes déterministes.
+
+- *Le glouton est quasi instantané mais laisse des séances de côté* dès que les indisponibilités pèsent : les 4 séances non placées de l'université appartiennent à 3 enseignants qui n'ont que 2 ou 3 séances, mais sont indisponibles 1 200 minutes sur 2 850. Son ordre fixe les traite trop tard. Les scores souples du glouton ne sont pas comparables à ceux des autres, puisque des séances manquent.
+- *DSatur place tout, mais il ne passe pas à l'échelle* : 68 s pour 835 séances et 975 s (16 min) pour 2 615, soit un exposant d'environ 2,3 (le même ordre que l'exposant de 2,18 mesuré sur les instances répliquées). Il recalcule les placements possibles de toutes les séances restantes à chaque pas, sur 207 salles. Une version `dsatur@2` qui ne met à jour que les séances touchées par le dernier placement est la première amélioration à faire.
+- *Le recuit reste le meilleur* : il divise le score de DSatur par 2,7 sur 835 séances (935 contre 2 560) et par 4,2 sur 52 séances, au prix de 176 s. Le génétique est moins bon (1 476) et plus lent, comme sur les instances de test.
+- *Le recuit n'a pas été mesuré sur l'université* : il part de DSatur (16 min) et ses 10 000 itérations coûteraient plus encore. Il faudrait d'abord `dsatur@2`.
+
+Limites : une seule semaine (la 8#super[e]) et un seul état de la répartition des volumes ; les heures arrondies à 1 h 30 (11 h donnent 7 séances, soit 10,5 h) ; les salles spécialisées sont aussi utilisables par les séances sans type demandé, ce qui facilite un peu le problème ; la signification de la priorité des préférences (1 à 3) n'est pas documentée, elle est lue comme « plus grand = plus important » ; une seule machine, avec d'autres programmes ouverts. Les mesures sont dans `rapport/donnees/benchmark-donnees-generees.csv` (commit `835c4c4-dirty` : le chargeur n'était pas encore commité), reproductibles par `python -m scheduling.real_data --export` puis `python -m scheduling.benchmark -i real_small real_medium real_large`.
+
 = Questions ouvertes
 
 - Le poids de l'équilibre (8,4 points pour le glouton sur `tiny`) risque d'écraser celui des trous sur de petites semaines : à revoir avec les résultats sur les grandes instances.

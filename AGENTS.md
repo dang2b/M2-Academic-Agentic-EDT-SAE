@@ -8,14 +8,19 @@ Le journal est une donnée centrale du rapport : une tâche n'est pas terminée 
 
 1. Au début d'une tâche, noter l'heure (`date "+%Y-%m-%d %H:%M"`).
 2. Une fois la tâche finie (PR ouverte, ou dernier commit poussé s'il n'y a pas de PR), **avant d'annoncer la fin**, lancer `python journal/tokens.py --since "<heure de début>"`.
-3. Ajouter la ligne en fin du fichier de l'auteur (`dfs.csv` ou `ia.csv`), au format de `journal/README.md`, **sans attendre de validation** : colonnes recopiées de `tokens.py`, `temps_reel_min` compris (sa valeur `duree_min`, sans la remettre en doute) ; `interventions` comptées d'après la conversation, avec les messages comptés résumés dans `commentaire`. Ce que l'agent ne peut pas savoir (`estimation_min`, `temps_revue_min`) reste vide, jamais inventé : l'humain complète ou corrige après.
+3. Ajouter la ligne en fin du fichier de l'auteur (`dfs.csv` ou `ia.csv`), au format de `journal/README.md`, **sans attendre de validation** : colonnes recopiées de `tokens.py`, `temps_reel_min` compris (sa valeur `duree_min`, sans la remettre en doute) ; `interventions` comptées d'après la conversation, avec les messages comptés résumés dans `commentaire`. Une valeur que l'agent ne peut pas connaître reste vide, jamais inventée : l'humain complète ou corrige après.
 4. La commiter sur la branche de la tâche (`docs(journal): ...`, sans trailer) et la pousser sur la PR.
 
 Si une nouvelle tâche commence dans la même conversation, faire d'abord la ligne de la précédente. Module `infra-agent` pour le travail sur l'architecture agentique elle-même.
 
 ### Deux fichiers : `journal/ia.csv` et `journal/dfs.csv`
 
-Le fichier dépend de l'**auteur** de la tâche, quel que soit son module : `dfs.csv` pour les membres DFS, `ia.csv` pour les autres. Les deux ont les mêmes colonnes. Une tâche n'a **qu'une ligne, dans un seul fichier**, sans copie dans l'autre ; le journal complet est la réunion des deux, que lit `journal/stats.py`.
+Le fichier dépend de l'**auteur** de la tâche, quel que soit son module : `dfs.csv` pour les membres DFS, `ia.csv` pour les autres. Les deux ont les mêmes colonnes, sauf `dfs.csv` qui garde deux colonnes facultatives (`estimation_min`, `temps_revue_min`) retirées de `ia.csv` : suivre l'en-tête du fichier de l'auteur. Une tâche n'a **qu'une ligne, dans un seul fichier**, sans copie dans l'autre ; le journal complet est la réunion des deux, que lit `journal/stats.py`.
+
+## Fin de tâche : todo.md
+
+- à chaque fin de tâche, TOUJOURS vérifier todo.md pour voir s'il faut mettre à jour todo.md.
+
 
 ## Commandes
 
@@ -30,14 +35,16 @@ python journal/tokens.py --since "AAAA-MM-JJ HH:MM"   # tours/tokens/coût d'une
 python journal/stats.py                   # agrégation du journal et des trailers
 python journal/repo_stats.py              # métriques du dépôt et des PR (fichiers, lignes, tests, orphelins, PR)
 python journal/sonar_stats.py             # dette technique depuis SonarQube Cloud (SQALE, duplication, sécurité)
+python -m scheduling.real_data --export   # (depuis backend/) instances réelles real_*.json depuis data/genere_*.csv, non versionnées
+python -m scheduling.benchmark -i real_small real_medium -a greedy@1 annealing@1   # (depuis backend/) toujours passer -i : par défaut tous les JSON sont lus, dont real_large (DSatur : 16 min)
 ```
 
-- Pour ajouter une dépendance Python : l'ajouter dans `backend/requirements.txt` (`requirements-dev.txt` pour un outil de test), puis `docker compose up --build`.
-- CI GitHub Actions (`.github/workflows/ci.yml`) sur chaque PR et push vers `dev` et `main` : pytest avec couverture sur un PostgreSQL 16, complexité radon (échoue au-delà de 10), rapports de sécurité non bloquants (bandit, pip-audit, gitleaks, en artefacts), puis SonarQube Cloud (SQALE) si le secret `SONAR_TOKEN` existe.
+- Pour ajouter une dépendance Python : l'ajouter dans `backend/requirements.txt` (`requirements-dev.txt` pour un outil de test), régénérer les fichiers verrouillés `requirements.lock` et `requirements-dev.lock` (versions et hachages, que l'image Docker installe avec `--require-hashes --only-binary :all:`), puis `docker compose up --build`. Régénération : `docker run --rm -v "$PWD/backend:/w" -w /w -u "$(id -u):$(id -g)" -e HOME=/tmp python:3.12-slim sh -c "pip install -q --user pip-tools && /tmp/.local/bin/pip-compile -q --generate-hashes --allow-unsafe --strip-extras -o requirements.lock requirements.txt && /tmp/.local/bin/pip-compile -q --generate-hashes --allow-unsafe --strip-extras -o requirements-dev.lock requirements-dev.txt"` (à lancer à la racine).
+- CI GitHub Actions (`.github/workflows/ci.yml`) sur chaque PR et push vers `dev` et `main` : pytest avec couverture sur un PostgreSQL 16, complexité radon (échoue au-delà de 10), rapports de sécurité non bloquants (bandit, pip-audit, gitleaks, en artefacts), puis SonarQube Cloud (SQALE, quality gate par défaut « Sonar way », non bloquant) si le secret `SONAR_TOKEN` existe.
 
 ## Stack
 
-FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, pytest. Configuration par variables d'environnement (`backend/config.py`). JWT + RBAC (pas encore implémenté). Docker compose. Front : React/Next.js + Tailwind + shadcn/ui (pas encore créé, géré par les DFS). Déploiement prévu, pas encore en place : sur push `main`, GitHub Actions construit les images, les pousse sur ghcr et les déploie sur un VPS (docker compose).
+FastAPI + PostgreSQL 16 (driver psycopg), SQLAlchemy 2.x, migrations Alembic, pytest. Configuration par variables d'environnement (`backend/config.py`). JWT + RBAC (pas encore implémenté). Docker compose. Front : React/Next.js + Tailwind + shadcn/ui (pas encore créé, géré par les DFS). Déploiement continu sur https://sae.wadd.fr : après la CI d'un push sur `main`, `.github/workflows/deploy.yml` construit l'image arm64, la pousse sur ghcr et la lance sur le VPS derrière Traefik (`docker-compose.prod.yml`, voir `docs/deploiement.md`).
 
 ## Conventions de code
 

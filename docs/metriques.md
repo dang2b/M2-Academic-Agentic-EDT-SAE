@@ -89,8 +89,13 @@ Commande : `python journal/sonar_stats.py -o rapport/donnees/sonarqube-<date>.js
 | Date | SQALE index | Debt ratio | Note SQALE | Fiabilité | Sécurité | Duplication | Complexité cognitive | Couverture |
 | :--- | ---: | ---: | :---: | :---: | :---: | ---: | ---: | ---: |
 | 2026-12-04 | 0 min | 0,0 % | A | A | D | 0,0 % | 331 | 97,7 % (PR) |
+| 2026-12-15 | 0 min | 0,0 % | A | A | A | 0,0 % | 329 | 96,3 % (dev) |
 
 Le 2026-12-04 : la branche principale vue par SonarQube est `main`, analysée avant la CI (analyse automatique, sans couverture) ; la couverture vient des analyses de PR. La note de sécurité D vient de 4 alertes sur `backend/Dockerfile` (image lancée en `root`, copie récursive de tout le dossier, dépendances non verrouillées, installation sans `--only-binary`).
+
+Le 2026-12-15 : la branche principale vue par SonarQube est désormais `dev` (renommée par Daniel), et la couverture vient d'une analyse de la CI. La note de sécurité est revenue à A : le Dockerfile a été corrigé (utilisateur non `root`, copie explicite des fichiers, dépendances verrouillées avec hachages, `--only-binary`). Relevé : `rapport/donnees/sonarqube-2026-12-15.json`.
+
+**Quality gate** : l'équipe garde celle par défaut de SonarQube Cloud (« Sonar way », appliquée au nouveau code), non bloquante (décision de Daniel, 2026-12-15). Pour que la comparaison de la dette entre approche classique et agentique tienne, le groupe 2 doit utiliser la même : à confirmer avec lui.
 
 ## IV) Qualitatif social / psychologique
 
@@ -113,13 +118,14 @@ Ces métriques sont déjà mesurées par le journal : une ligne par tâche dans 
 
 | Métrique | Source | État |
 | :--- | :--- | :--- |
-| Temps réel par rapport au temps estimé, par tâche (M2) | `journal/ia.csv` | ✅ |
+| Temps réel par tâche (inclut les prompts, la relecture et les corrections) | `ia.csv` | ✅ |
 | Nombre de tâches, réparties par personne et par module | `ia.csv` → `stats.py` | ✅ |
 | Nombre de commits par personne et par origine (généré, retouché, manuel) | git → `stats.py` | ✅ |
 | Interventions humaines par tâche, taux de réussite sans intervention (M1) | `ia.csv` | ✅ |
-| Temps de mise en place, de revue et de correction du code IA (M3) | `ia.csv` | ✅ |
 | Tours, tokens et coût (équivalent API) par tâche | `journal/tokens.py` | ✅ |
 | Coût fixe de l'architecture agentique (module `infra-agent`) | `ia.csv` → `stats.py` | ✅ |
+
+**Métriques abandonnées dans le journal `ia.csv` le 2026-12-15 : temps estimé (M2) et temps de relecture et de correction (M3).** Leurs colonnes (`estimation_min`, `temps_revue_min`) n'ont été renseignées sur aucune ligne (0 sur 37) : elles ont été retirées de `ia.csv` plutôt que de laisser croire qu'elles sont mesurées. `dfs.csv` les garde, facultatives. Le temps réel par tâche reste mesuré et inclut la relecture et les corrections.
 | Taux de retouche : lignes retouchées / lignes générées (M4) | trailers `IA:` | ✅ |
 | Code IA modifié ou supprimé : part des lignes générées qui ne sont plus dans `HEAD` | `git blame` → `stats.py` | ✅ |
 | Bugs par origine, pour 1000 lignes (M5) | trailer `Corrige:` | ✅ |

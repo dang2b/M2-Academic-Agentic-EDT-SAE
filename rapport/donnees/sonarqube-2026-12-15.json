@@ -1,0 +1,47 @@
+{
+ "measured_at": "2026-12-15T13:40:50+01:00",
+ "main_branch": {
+  "name": "dev",
+  "analysed_at": "2026-12-15T12:31:34+0000",
+  "measures": {
+   "coverage": "96.3",
+   "reliability_rating": "1.0",
+   "complexity": "415",
+   "duplicated_lines_density": "0.0",
+   "code_smells": "0",
+   "security_rating": "1.0",
+   "sqale_debt_ratio": "0.0",
+   "comment_lines_density": "14.8",
+   "security_hotspots": "0",
+   "sqale_index": "0",
+   "sqale_rating": "1.0",
+   "bugs": "0",
+   "cognitive_complexity": "329",
+   "ncloc": "1861",
+   "vulnerabilities": "0"
+  }
+ },
+ "latest_pull_request": {
+  "key": "58",
+  "branch": "feature/benchmark-real-data",
+  "analysed_at": "2026-12-15T12:29:11+0000",
+  "measures": {
+   "coverage": "96.3",
+   "reliability_rating": "1.0",
+   "complexity": "51",
+   "duplicated_lines_density": "0.0",
+   "code_smells": "0",
+   "security_rating": "1.0",
+   "sqale_debt_ratio": "0.0",
+   "comment_lines_density": "20.4",
+   "security_hotspots": "0",
+   "sqale_index": "0",
+   "sqale_rating": "1.0",
+   "bugs": "0",
+   "cognitive_complexity": "40",
+   "ncloc": "168",
+   "vulnerabilities": "0"
+  }
+ },
+ "vulnerabilities": []
+}

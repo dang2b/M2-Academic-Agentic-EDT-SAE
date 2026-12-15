@@ -1,0 +1,130 @@
+# Continuous deployment to https://sae.wadd.fr, once CI has passed on main: build the arm64 backend
+# image, push it to GHCR, then pull and start it on the VPS behind Traefik. See docs/deploiement.md.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:  # redeploys the head of main; to roll back, re-run an older Deploy run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/dang2b/m2-academic-agentic-edt-sae-backend  # also in docker-compose.prod.yml
+  DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/mnt/stockage/www/sae' }}
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  build:
+    # Only a push to main whose CI passed: a fork PR from a branch named main also completes CI on
+    # a "main" head branch, and must never reach the server.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04-arm  # the VPS is aarch64: native build, no QEMU
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          platforms: linux/arm64
+          push: true
+          # Links the GHCR package to this repository, whose access rights it then inherits
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          tags: |
+            ${{ env.IMAGE }}:sha-${{ env.SHA }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+      url: https://sae.wadd.fr
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+          sparse-checkout: docker-compose.prod.yml
+          sparse-checkout-cone-mode: false
+
+      - name: Configure SSH (strict host key checking)
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SERVER_IP: ${{ secrets.SERVER_IP }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/null ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $SERVER_IP
+            User $SERVER_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+          EOF
+
+      - name: Copy the compose file
+        run: scp docker-compose.prod.yml "vps:$DEPLOY_PATH/"
+
+      # Credentials go to a Docker config private to this app, so the other deployments on the
+      # VPS keep theirs; the PAT travels on stdin, never on a command line.
+      - name: Log in to GHCR on the server
+        env:
+          GHCR_PAT: ${{ secrets.GHCR_PAT }}
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+        run: |
+          printf '%s' "$GHCR_PAT" | ssh vps \
+            "DOCKER_CONFIG='$DEPLOY_PATH/.docker' docker login ghcr.io -u '$GHCR_USERNAME' --password-stdin"
+
+      - name: Pull and start, gated on the healthchecks
+        run: |
+          ssh vps "bash -s -- '$DEPLOY_PATH' 'sha-$SHA'" <<'EOF'
+          set -euo pipefail
+          cd "$1"
+          export APP_TAG="$2" DOCKER_CONFIG="$PWD/.docker"
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          test -f .env || { echo "::error::Missing $PWD/.env, see docs/deploiement.md"; exit 1; }
+          compose() { docker compose -f docker-compose.prod.yml "$@"; }
+          compose pull --quiet
+          if ! compose up -d --remove-orphans --wait --wait-timeout 180; then
+            compose ps
+            compose logs --tail=100
+            exit 1
+          fi
+          docker image prune -f --filter "until=168h"
+          EOF
+
+      - name: Check the public URL
+        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://sae.wadd.fr/health
+
+      - name: Remove the SSH key
+        if: always()
+        run: rm -rf ~/.ssh

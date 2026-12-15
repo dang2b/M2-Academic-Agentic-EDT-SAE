@@ -65,20 +65,27 @@ def subagent_use(row: dict) -> str:
     return "avec" if float(row["sous_agents"]) > 0 else "sans"
 
 
-def summarize(rows: list[dict]) -> dict:
-    # Le ratio ne compare que les tâches qui ont à la fois une estimation et un temps réel.
+def optional_time_metrics(rows: list[dict]) -> dict:
+    """`estimation_min` and `temps_revue_min` exist only in dfs.csv: reported once a row fills them."""
     both = [r for r in rows if filled(r, "estimation_min") and filled(r, "temps_reel_min")]
-    est = sum(values(both, "estimation_min"))
+    estimated = sum(values(both, "estimation_min"))
+    metrics = {
+        "temps_estime_min": total(values(rows, "estimation_min")),
+        "ratio_reel_estime": sum(values(both, "temps_reel_min")) / estimated if estimated else None,
+        "temps_revue_min": total(values(rows, "temps_revue_min")),
+    }
+    return {name: value for name, value in metrics.items() if value is not None}
+
+
+def summarize(rows: list[dict]) -> dict:
     answers = [(r.get("succes_sans_intervention") or "").strip() for r in rows]
     success = [a == "oui" for a in answers if a in ("oui", "non")]
     return {
         "taches": len(rows),
         "interventions_par_tache": mean(values(rows, "interventions")),
         "taux_succes_sans_intervention": mean(success),
-        "temps_estime_min": total(values(rows, "estimation_min")),
         "temps_reel_min": total(values(rows, "temps_reel_min")),
-        "ratio_reel_estime": sum(values(both, "temps_reel_min")) / est if est else None,
-        "temps_revue_min": total(values(rows, "temps_revue_min")),
+        **optional_time_metrics(rows),
         "tours_par_tache": mean(values(rows, "tours")),
         "sous_agents_par_tache": mean(values(rows, "sous_agents")),
         "tokens_entree": total(values(rows, "tokens_entree")),

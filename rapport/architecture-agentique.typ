@@ -4,6 +4,7 @@
   title: "Notre architecture agentique",
   subtitle: "Groupe 3 — Projet B (emplois du temps), approche agentique",
   date: "Version de travail — décembre 2026",
+  unbreakable-tables: false,
 )
 
 L'équipe n'a pas un outillage homogène : une partie utilise Claude Code, une autre d'autres outils. Ce document décrit d'abord ce qui est commun à tous, puis chaque configuration individuelle.
@@ -33,8 +34,8 @@ L'équipe n'a pas un outillage homogène : une partie utilise Claude Code, une a
   [Contexte projet], [`AGENTS.md` (commun)], [oui],
   [Contexte personnel], [Fichier global : langue, réponses courtes, environnement (Ubuntu, GPU), commandes à donner sur une ligne], [oui],
   [Outils web], [Recherche et lecture de pages, pour vérifier les sources du rapport], [oui],
-  [Skills], [`claude-api` (tarifs des modèles pour le calcul du coût) ; 25 skills d'ingénierie du plugin agent-skills @osmani2026agentskills (spec, plan, tests, revue…)], [1 sur 26],
-  [Sous-agents], [Intégrés : exploration, planification. Plugin : relecteur de code, auditeur sécurité, ingénieur test, auditeur performance web @claudecode2026subagents], [non],
+  [Skills], [`claude-api` (tarifs des modèles pour le calcul du coût) ; 25 skills d'ingénierie du plugin agent-skills @osmani2026agentskills (spec, plan, tests, revue…). Seule `claude-api` a été appelée : aucune skill du plugin n'a servi], [1 sur 26],
+  [Sous-agents], [Intégrés : exploration, planification, usage général. Plugin agent-skills : relecteur de code, auditeur sécurité, ingénieur test, auditeur performance web @claudecode2026subagents. *Jusqu'à la tâche « mesure de scalabilité » : aucun lancé*, dans toutes les sessions du projet (vérifié dans les transcripts). *À partir de cette tâche : délégation* chaque fois qu'elle sert (gros parcours de fichiers, grosses modifications, relecture indépendante, tests), sans demander d'accord préalable ; une simple question reste traitée par l'agent seul], [non, puis oui],
   [Hooks], [Un hook personnel au démarrage (réseau utilisé) ; aucun hook propre au projet], [non (projet)],
   [Mémoire persistante], [Disponible, vide pour ce projet], [non],
 )
@@ -47,6 +48,8 @@ L'équipe n'a pas un outillage homogène : une partie utilise Claude Code, une a
 
 Les tâches sont confiées une à la fois plutôt qu'en un seul gros prompt : chaque résultat est vérifié avant de passer à la suite. Les actions sensibles (suppression de données, ajout de dépendance, modification du socle commun) demandent une confirmation, comme le prévoit `AGENTS.md`. L'agent ne pousse jamais directement sur `main` ou `dev`.
 
+À partir de la tâche « mesure de scalabilité », la boucle change : l'agent principal garde la conception et l'intégration, et délègue à des sous-agents, chacun avec son propre contexte, ce qui se mène à part : un parcours large du code, une relecture indépendante avant la PR (relecteur du plugin), l'écriture de tests, une vérification de sécurité. Ils peuvent travailler pendant que l'agent principal poursuit autre chose. L'humain valide toujours chaque tâche. Le journal enregistre le nombre de sous-agents, leur modèle, leurs tokens et leur coût (`sous_agents`, `modele_sous_agents`), ce qui permet de comparer les tâches avec et sans délégation.
+
 == Ce qui est délégué, ce qui reste humain
 
 #table(
@@ -58,8 +61,32 @@ Les tâches sont confiées une à la fois plutôt qu'en un seul gros prompt : ch
   [Tests, scripts de mesure, documentation], [Choix d'architecture, priorités, validation de chaque tâche],
 )
 
+== Sous-agents utilisables dans le projet
+
+Liste de tous les sous-agents disponibles dans la configuration de Daniel (intégrés à Claude Code, et plugin agent-skills), avec l'usage que le projet peut en faire. La colonne « Statut » distingue ce qui a servi de ce qui reste potentiel : elle est à tenir à jour avec le journal (`sous_agents`, `modele_sous_agents`). Un sous-agent démarre à froid : on lui donne un prompt autonome, et on lui interdit de modifier les fichiers quand il relit.
+
+#table(
+  columns: (auto, auto, 1fr, auto),
+  [Sous-agent], [Origine], [Usage dans le projet], [Statut],
+  [Explore], [Intégré], [Parcours large du dépôt en lecture seule : retrouver où une règle ou une fonction est utilisée, repérer les orphelins, cartographier `backend/` avant un refactor.], [potentiel],
+  [Plan], [Intégré], [Plan d'implémentation avant une grosse tâche : nouvelle version d'algorithme (`greedy@2`, `dsatur@2`), passerelle base ↔ `scheduling/`, déploiement.], [potentiel],
+  [general-purpose], [Intégré], [Recherches en plusieurs étapes et tâches indépendantes : vérifier une source pour le rapport, étudier une donnée publique, lancer une mesure à part.], [potentiel],
+  [claude (catch-all)], [Intégré], [Tâche qui ne rentre dans aucun rôle précis ; sert aussi de base pour une délégation en arrière-plan.], [potentiel],
+  [fork], [Intégré], [Copie de l'agent principal qui hérite de tout le contexte : travail parallèle sur des fichiers disjoints sans réexpliquer la tâche.], [potentiel],
+  [claude-code-guide], [Intégré], [Questions sur Claude Code lui-même (hooks, sous-agents, réglages), par exemple pour les tâches `infra-agent`.], [potentiel],
+  [web-fetch], [Intégré], [Lecture de pages publiques (fiches diplômes, MCCC, documentation de Sonar) quand l'agent n'a pas d'outil de lecture web.], [potentiel],
+  [statusline-setup], [Intégré], [Configuration de la barre d'état de Claude Code. Hors sujet pour le projet : listé par exhaustivité.], [non pertinent],
+  [`agent-skills:code-reviewer`], [Plugin], [Relecture indépendante avant fusion, sur cinq axes (justesse, lisibilité, architecture, sécurité, performance). Obligatoire dès qu'une PR touche plus de quelques fichiers (règle globale de Daniel).], [potentiel],
+  [`agent-skills:security-auditor`], [Plugin], [Revue de sécurité : Dockerfile, authentification JWT et RBAC, dépendances, secrets de la CI, imports CSV. Obligatoire pour tout changement touchant à la sécurité.], [utilisé (Dockerfile, PR \#57)],
+  [`agent-skills:test-engineer`], [Plugin], [Stratégie et écriture de tests : couverture du backend, cas limites des algorithmes, test qui prouve un bug avant son correctif (`Corrige:`).], [potentiel],
+  [`agent-skills:web-performance-auditor`], [Plugin], [Audit de performance du futur front (Core Web Vitals) : pas utilisable avant la création du front par les DFS.], [potentiel (front)],
+)
+
+Parmi ces sous-agents, trois sont les plus probables pour le travail restant : le relecteur avant chaque PR, l'ingénieur test pour les algorithmes, et l'auditeur de sécurité pour l'authentification et le déploiement. Les mesures de temps (benchmark, passage à l'échelle) ne se délèguent pas pendant qu'elles tournent : un sous-agent qui compile ou teste en parallèle fausserait les chronomètres.
+
 == À évaluer ensuite
 
+- *Délégation à des sous-agents* (depuis la mesure de scalabilité) : est-ce qu'elle réduit le nombre d'interventions humaines, le taux de retouche et les bugs, et à quel coût en tokens ? Comparaison des tâches sans sous-agent (toutes les précédentes) et avec sous-agents, dans `stats.py`.
 - *Sous-agent relecteur* avant chaque PR : est-ce qu'il réduit le taux de retouche et les bugs ?
 - *Sous-agent ingénieur test* sur le backend : est-ce qu'il améliore la couverture et le taux de mutation ?
 - *Hook projet* lançant les tests avant un commit : moins de corrections après coup ?
