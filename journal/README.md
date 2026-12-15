@@ -40,7 +40,7 @@ Les deux ont les mêmes colonnes, sauf deux colonnes facultatives que seul `dfs.
 | `cout_usd` | coût équivalent au tarif API, en $ (donné par `tokens.py`) |
 | `tokens_sortie_sous_agents` | part de `tokens_sortie` produite par les sous-agents, `0` si aucun (donné par `tokens.py`) |
 | `cout_sous_agents_usd` | part de `cout_usd` due aux sous-agents, `0` si aucun (donné par `tokens.py`) |
-| `commentaire` | ce qui a coincé, sans virgule ou entre guillemets |
+| `commentaire` | ce qui a coincé, sans virgule ou entre guillemets. **Si des sous-agents ont servi, nommer le type de chacun et son rôle** (ex. « sous-agent relecteur : relecture du module avant la PR ») : `tokens.py` compte les sous-agents mais ne dit pas ce qu'ils ont fait |
 
 Exemple :
 
