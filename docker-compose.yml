@@ -22,7 +22,7 @@ services:
     build:
       context: ./backend
       args:
-        REQUIREMENTS: requirements-dev.txt
+        REQUIREMENTS: requirements-dev.lock
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sae}:${POSTGRES_PASSWORD:-sae}@db:5432/${POSTGRES_DB:-sae}

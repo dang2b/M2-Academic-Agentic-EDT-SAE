@@ -51,7 +51,7 @@ Pour repartir d'une base vide : `docker compose down -v` (supprime les données)
 
 ### Backend
 
-Le code est rechargé automatiquement à chaque sauvegarde. Pour ajouter une dépendance Python : l'ajouter dans `backend/requirements.txt` (ou `requirements-dev.txt` pour un outil de test), puis `docker compose up --build`.
+Le code est rechargé automatiquement à chaque sauvegarde. Pour ajouter une dépendance Python : l'ajouter dans `backend/requirements.txt` (ou `requirements-dev.txt` pour un outil de test), régénérer `requirements.lock` et `requirements-dev.lock` (commande dans `AGENTS.md`), puis `docker compose up --build`.
 
 Tests, contre le PostgreSQL du compose (une base `sae_test` est recréée à chaque lancement, la base de dev n'est pas touchée) :
 
