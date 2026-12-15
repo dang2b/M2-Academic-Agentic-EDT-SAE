@@ -1,0 +1,17 @@
+id,academic_year_id,period_type,label,start_date,end_date,source
+1,1,BREAK,Vacances de la Toussaint,2026-10-26,2026-10-30,hypothèse
+2,1,PUBLIC_HOLIDAY,Toussaint,2026-11-01,2026-11-01,"Code du travail, art. L3133-1"
+3,1,PUBLIC_HOLIDAY,Armistice 1918,2026-11-11,2026-11-11,"Code du travail, art. L3133-1"
+4,1,PUBLIC_HOLIDAY,Festa di a Nazione,2026-12-08,2026-12-08,"MCCC 2026-2027, annexe 2"
+5,1,BREAK,Vacances de Noël,2026-12-21,2027-01-01,hypothèse
+6,1,PUBLIC_HOLIDAY,Noël,2026-12-25,2026-12-25,"Code du travail, art. L3133-1"
+7,1,PUBLIC_HOLIDAY,Jour de l'an,2027-01-01,2027-01-01,"Code du travail, art. L3133-1"
+8,1,BREAK,Vacances d'hiver,2027-02-22,2027-02-26,hypothèse
+9,1,PUBLIC_HOLIDAY,Lundi de Pâques,2027-03-29,2027-03-29,"Code du travail, art. L3133-1"
+10,1,BREAK,Vacances de printemps,2027-04-19,2027-04-23,hypothèse
+11,1,PUBLIC_HOLIDAY,Fête du travail,2027-05-01,2027-05-01,"Code du travail, art. L3133-1"
+12,1,PUBLIC_HOLIDAY,Ascension,2027-05-06,2027-05-06,"Code du travail, art. L3133-1"
+13,1,PUBLIC_HOLIDAY,Victoire 1945,2027-05-08,2027-05-08,"Code du travail, art. L3133-1"
+14,1,PUBLIC_HOLIDAY,Lundi de Pentecôte,2027-05-17,2027-05-17,"Code du travail, art. L3133-1"
+15,1,PUBLIC_HOLIDAY,Fête nationale,2027-07-14,2027-07-14,"Code du travail, art. L3133-1"
+16,1,PUBLIC_HOLIDAY,Assomption,2027-08-15,2027-08-15,"Code du travail, art. L3133-1"
