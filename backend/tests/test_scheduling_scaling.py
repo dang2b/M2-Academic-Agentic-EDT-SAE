@@ -1,4 +1,5 @@
 import csv
+from collections import defaultdict
 
 import pytest
 
@@ -6,7 +7,7 @@ from scheduling.algorithms import dsatur, greedy
 from scheduling.evaluation import evaluate
 from scheduling.examples import demo, tiny
 from scheduling.io import problem_to_dict
-from scheduling.model import Solution
+from scheduling.model import Group, Preference, Problem, Room, SessionRequest, Unavailability, hm
 from scheduling.scaling import growth_exponent, main, measure, replicate, summarize
 
 
@@ -26,7 +27,8 @@ def test_shared_rooms_stay_the_same_set():
     base, big = demo(), replicate(demo(), 3, shared_rooms=True)
     assert len(big.rooms) == len(base.rooms)
     assert len(big.room_unavailabilities) == len(base.room_unavailabilities)
-    assert {s.id for s in big.sessions} >= {s.id for s in base.sessions}
+    ids = [s.id for s in big.sessions]
+    assert len(set(ids)) == len(ids) == 3 * len(base.sessions)
 
 
 def test_copies_are_independent_in_the_conflict_graph():
@@ -41,9 +43,15 @@ def test_unavailabilities_and_preferences_follow_their_copy():
     base, big = demo(), replicate(demo(), 2)
     assert len(big.teacher_unavailabilities) == 2 * len(base.teacher_unavailabilities)
     assert len(big.preferences) == 2 * len(base.preferences)
-    teachers = {t for s in big.sessions for t in s.teacher_ids}
-    assert {u.resource_id for u in big.teacher_unavailabilities} <= teachers
-    assert {p.teacher_id for p in big.preferences} <= teachers
+    session_stride = max(s.id for s in base.sessions) + 1
+    teacher_stride = max(t for s in base.sessions for t in s.teacher_ids) + 1
+    teachers_of_copy = defaultdict(set)
+    for session in big.sessions:
+        teachers_of_copy[session.id // session_stride] |= session.teacher_ids
+    for unavailability in big.teacher_unavailabilities:  # each one points at a teacher of its own copy
+        assert unavailability.resource_id in teachers_of_copy[unavailability.resource_id // teacher_stride]
+    for preference in big.preferences:
+        assert preference.teacher_id in teachers_of_copy[preference.teacher_id // teacher_stride]
 
 
 @pytest.mark.parametrize("shared", [False, True])
@@ -82,3 +90,42 @@ def test_cli_writes_the_csv(tmp_path):
     with output.open() as f:
         rows = list(csv.DictReader(f))
     assert [r["sessions"] for r in rows] == ["4", "8"] and rows[0]["shared_rooms"] == "False"
+
+
+def hand_built() -> Problem:
+    """Corner cases for the id shifts: teachers that teach nothing, subject 0 and None, a closed room."""
+    return Problem(
+        rooms=(Room(5, capacity=30, name="R"),),
+        groups=(Group(1, size=20, name="G"), Group(2, size=10, parent_id=1)),
+        sessions=(
+            SessionRequest(1, 60, frozenset({3}), frozenset({1}), subject_id=0),
+            SessionRequest(2, 60, frozenset({3}), frozenset({2}), subject_id=None),
+        ),
+        teacher_unavailabilities=(Unavailability(9, 0, hm(8, 30), hm(10)),),  # teacher 9 teaches nothing
+        room_unavailabilities=(Unavailability(5, 1, hm(8, 30), hm(10)),),
+        preferences=(Preference(8, day=0),),  # teacher 8 teaches nothing
+        teacher_names={7: "Seven"},  # teacher 7 appears nowhere else
+    )
+
+
+def test_ids_that_only_appear_outside_the_sessions_are_shifted_too():
+    big = replicate(hand_built(), 3)
+    # strides: teachers max id 9 -> 10, rooms max 5 -> 6, groups max 2 -> 3, subjects max 0 -> 1
+    assert {t for s in big.sessions for t in s.teacher_ids} == {3, 13, 23}
+    assert {u.resource_id for u in big.teacher_unavailabilities} == {9, 19, 29}
+    assert {p.teacher_id for p in big.preferences} == {8, 18, 28}
+    assert set(big.teacher_names) == {7, 17, 27}
+    assert {r.id for r in big.rooms} == {5, 11, 17}
+    assert {u.resource_id for u in big.room_unavailabilities} == {5, 11, 17}
+    assert {s.subject_id for s in big.sessions} == {0, 1, 2, None}
+    assert {(g.id, g.parent_id) for g in big.groups} == {(1, None), (2, 1), (4, None), (5, 4), (7, None), (8, 7)}
+
+
+def test_shared_rooms_keep_a_single_closure():
+    big = replicate(hand_built(), 3, shared_rooms=True)
+    assert [r.id for r in big.rooms] == [5] and len(big.room_unavailabilities) == 1
+
+
+def test_zero_copies_is_a_usage_error():
+    with pytest.raises(SystemExit):
+        main(["-c", "0"])

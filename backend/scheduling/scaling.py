@@ -14,6 +14,7 @@ import argparse
 import csv
 import math
 import statistics
+import sys
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import replace
@@ -128,9 +129,14 @@ def replicate(problem: Problem, copies: int, shared_rooms: bool = False) -> Prob
     )  # fmt: skip
 
 
+def _usable(points: list[tuple[int, float]]) -> list[tuple[int, float]]:
+    """Points a log-log fit can use: a time rounded down to 0 carries no information."""
+    return [(n, t) for n, t in points if n > 0 and t > 0]
+
+
 def growth_exponent(points: list[tuple[int, float]]) -> float | None:
     """Slope of log(time) against log(size): time ~ size ** exponent. None without two usable points."""
-    usable = [(math.log(n), math.log(t)) for n, t in points if n > 0 and t > 0]
+    usable = [(math.log(n), math.log(t)) for n, t in _usable(points)]
     if len(usable) < 2:
         return None
     xs, ys = zip(*usable)
@@ -141,7 +147,7 @@ def growth_exponent(points: list[tuple[int, float]]) -> float | None:
 
 def measure(
     base: Problem, name: str, sizes: list[int], algorithms: list[Algorithm], seeds: int,
-    shared_rooms: bool, time_limit_s: float | None,
+    shared_rooms: bool, time_limit_s: float | None, verbose: bool = False,
 ) -> list[dict]:  # fmt: skip
     context = {"run_at": datetime.now(UTC).isoformat(timespec="seconds"), "commit": benchmark.git_commit()}
     rows = []
@@ -152,6 +158,8 @@ def measure(
             for seed in [0] if algorithm.deterministic else range(seeds):
                 run = benchmark.run_once(algorithm, problem, seed, time_limit_s)
                 rows.append({"copies": copies, "shared_rooms": shared_rooms} | context | stats | run)
+                if verbose:  # a campaign can last many minutes
+                    print(f"  x{copies} {algorithm.key} seed={seed}: {run['time_s']} s", file=sys.stderr, flush=True)
     return rows
 
 
@@ -173,8 +181,10 @@ def summarize(rows: list[dict]) -> list[str]:
     exponents = []
     for key, by_size in runs.items():
         lines += [_size_line(key, size, group) for size, group in sorted(by_size.items())]
-        exponent = growth_exponent([(size, _mean(group, "time_s")) for size, group in by_size.items()])
-        exponents.append(f"  {key:<14} " + ("n/a" if exponent is None else f"time ~ sessions^{exponent:.2f}"))
+        points = [(size, _mean(group, "time_s")) for size, group in by_size.items()]
+        exponent = growth_exponent(points)
+        fit = "n/a" if exponent is None else f"time ~ sessions^{exponent:.2f} ({len(_usable(points))} sizes)"
+        exponents.append(f"  {key:<14} {fit}")
     return lines + ["", "Observed growth of the running time:"] + exponents
 
 
@@ -200,10 +210,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--time-limit", type=float, default=None, help="seconds per run (algorithms that use it)")
     parser.add_argument("-o", "--output", type=Path, help="CSV file (default: scheduling/results/scaling_<date>.csv)")
     args = parser.parse_args(argv)
+    if min(args.copies) < 1:
+        parser.error("--copies takes numbers of at least 1")
 
     base = load_instance(INSTANCES_DIR / f"{args.base}.json")
     algorithms = [ALGORITHMS[key] for key in args.algorithms or default_algorithms()]
-    rows = measure(base, args.base, args.copies, algorithms, args.seeds, args.shared_rooms, args.time_limit)
+    rows = measure(base, args.base, args.copies, algorithms, args.seeds, args.shared_rooms, args.time_limit, verbose=True)
     output = args.output or RESULTS_DIR / f"scaling_{datetime.now(UTC):%Y-%m-%d_%H%M%S}.csv"
     write_csv(rows, output)
     print("\n".join(summarize(rows)))
