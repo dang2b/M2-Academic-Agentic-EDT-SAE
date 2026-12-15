@@ -108,6 +108,27 @@ Instances : `demo` est une semaine réaliste d'une promo de L3 (34 séances, 7 p
 
 Les jeux de données de tailles croissantes viendront du générateur.
 
+== Passage à l'échelle
+
+Pour mesurer la croissance sans attendre les données réelles, `scheduling/scaling.py` réplique l'instance `demo` $k$ fois (chaque copie a ses groupes, profs et séances). Deux variantes : *salles propres* (chaque copie a ses salles, la difficulté par copie reste celle de `demo`) et *salles partagées* (les copies se disputent les mêmes salles, le problème durcit en grandissant). Un seul cœur, exécutions en série, 3 graines pour les algorithmes aléatoires ; données dans `rapport/donnees/scalabilite-*.csv`.
+
+*Salles propres* (temps en secondes, score souple entre parenthèses ; toutes les séances placées, aucune violation) :
+
+#table(
+  columns: (auto, auto, auto, auto, auto),
+  [Séances], [`greedy@1`], [`dsatur@1`], [`annealing@1`], [`genetic@1`],
+  [34], [0,001 (132,6)], [0,09 (140,2)], [2,1 (12,1)], [4,3 (18,7)],
+  [136], [0,005 (549,9)], [1,7 (553,6)], [7,8 (76,1)], [13,5 (161,7)],
+  [544], [0,03 (2196)], [37,8 (2124)], [104,8 (515)], [120,3 (970)],
+  [*Exposant*], [1,25], [*2,18*], [1,41], [1,20],
+)
+
+L'exposant est celui de $"temps" tilde "séances"^a$, ajusté sur 5 tailles. Le glouton jusqu'à 1 088 séances reste sous 0,11 s ; *DSatur est quadratique* (204 s pour 1 088 séances) : il recalcule le degré de saturation de toutes les séances restantes à chaque placement. Recuit et génétique croissent moins vite que DSatur, mais coûtent de 100 à 120 s dès 544 séances, car chaque évaluation recalcule le score entier. Le recuit garde son avantage de qualité (515 contre 970 pour le génétique, 2 124 pour DSatur). L'ordre de grandeur de DSatur est cohérent avec la mesure de Thomas sur les données réelles (303 s pour 939 séances), non reproduite ici.
+
+*Salles partagées* : à 136 séances, *environ 25 séances restent non placées, quel que soit l'algorithme* (environ 115 à 272 séances) : c'est la capacité des salles qui est saturée, pas une faiblesse d'un algorithme. Le génétique devient très lent (245 s à 272 séances, exposant 2,1 contre 1,2 avec salles propres) parce que ses réparations échouent plus souvent.
+
+Limites : les copies sont indépendantes (les vraies promos partagent des profs et des cours), une seule machine (un portable avec d'autres programmes ouverts), peu de graines, et l'exposant d'une mesure sur 4 à 6 tailles reste indicatif. Les données réelles de Thomas restent à mesurer.
+
 = Questions ouvertes
 
 - Le poids de l'équilibre (8,4 points pour le glouton sur `tiny`) risque d'écraser celui des trous sur de petites semaines : à revoir avec les résultats sur les grandes instances.
