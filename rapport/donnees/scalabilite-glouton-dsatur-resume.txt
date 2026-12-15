@@ -1,0 +1,19 @@
+algorithm      sessions runs unplaced  hard      soft    time_s
+greedy@1             34    1      0.0   0.0    132.60     0.001
+greedy@1             68    1      0.0   0.0    292.20     0.002
+greedy@1            136    1      0.0   0.0    549.90     0.005
+greedy@1            272    1      0.0   0.0   1115.30     0.012
+greedy@1            544    1      0.0   0.0   2196.10     0.035
+greedy@1           1088    1      0.0   0.0   4407.70     0.108
+dsatur@1             34    1      0.0   0.0    140.20     0.105
+dsatur@1             68    1      0.0   0.0    313.10     0.409
+dsatur@1            136    1      0.0   0.0    553.60     1.743
+dsatur@1            272    1      0.0   0.0   1134.10     8.380
+dsatur@1            544    1      0.0   0.0   2123.60    38.017
+dsatur@1           1088    1      0.0   0.0   4420.80   203.711
+
+Observed growth of the running time:
+  greedy@1       time ~ sessions^1.34 (6 sizes)
+  dsatur@1       time ~ sessions^2.19 (6 sizes)
+
+12 runs written to ../rapport/donnees/scalabilite-glouton-dsatur.csv

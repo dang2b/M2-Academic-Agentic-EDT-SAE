@@ -1,0 +1,29 @@
+algorithm      sessions runs unplaced  hard      soft    time_s
+annealing@1          34    3      0.0   0.0     12.13     2.130
+annealing@1          68    3      0.0   0.0     26.73     3.465
+annealing@1         136    3      0.0   0.0     76.13     7.848
+annealing@1         272    3      0.0   0.0    185.33    25.128
+annealing@1         544    3      0.0   0.0    515.37   104.832
+dsatur@1             34    1      0.0   0.0    140.20     0.092
+dsatur@1             68    1      0.0   0.0    313.10     0.386
+dsatur@1            136    1      0.0   0.0    553.60     1.689
+dsatur@1            272    1      0.0   0.0   1134.10     8.161
+dsatur@1            544    1      0.0   0.0   2123.60    37.750
+genetic@1            34    3      0.0   0.0     18.67     4.328
+genetic@1            68    3      0.0   0.0     63.23     6.601
+genetic@1           136    3      0.0   0.0    161.70    13.504
+genetic@1           272    3      0.0   0.0    404.23    34.650
+genetic@1           544    3      0.0   0.0    970.37   120.307
+greedy@1             34    1      0.0   0.0    132.60     0.001
+greedy@1             68    1      0.0   0.0    292.20     0.002
+greedy@1            136    1      0.0   0.0    549.90     0.005
+greedy@1            272    1      0.0   0.0   1115.30     0.012
+greedy@1            544    1      0.0   0.0   2196.10     0.032
+
+Observed growth of the running time:
+  annealing@1    time ~ sessions^1.41 (5 sizes)
+  dsatur@1       time ~ sessions^2.18 (5 sizes)
+  genetic@1      time ~ sessions^1.20 (5 sizes)
+  greedy@1       time ~ sessions^1.25 (5 sizes)
+
+40 runs written to ../rapport/donnees/scalabilite-salles-propres.csv

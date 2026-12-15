@@ -1,0 +1,71 @@
+{
+ "measured_at": "2026-12-04T11:21:03+01:00",
+ "main_branch": {
+  "name": "main",
+  "analysed_at": "2026-12-04T08:49:45+0000",
+  "measures": {
+   "reliability_rating": "1.0",
+   "complexity": "437",
+   "duplicated_lines_density": "0.0",
+   "code_smells": "0",
+   "security_rating": "4.0",
+   "sqale_debt_ratio": "0.0",
+   "comment_lines_density": "10.9",
+   "security_hotspots": "0",
+   "sqale_index": "0",
+   "sqale_rating": "1.0",
+   "bugs": "0",
+   "cognitive_complexity": "331",
+   "ncloc": "2444",
+   "vulnerabilities": "4"
+  }
+ },
+ "latest_pull_request": {
+  "key": "47",
+  "branch": "docs/update-todo-ci",
+  "analysed_at": "2026-12-04T09:56:43+0000",
+  "measures": {
+   "coverage": "97.7",
+   "reliability_rating": "1.0",
+   "duplicated_lines_density": "0.0",
+   "code_smells": "0",
+   "security_rating": "1.0",
+   "sqale_debt_ratio": "0.0",
+   "security_hotspots": "0",
+   "sqale_index": "0",
+   "sqale_rating": "1.0",
+   "bugs": "0",
+   "vulnerabilities": "0"
+  }
+ },
+ "vulnerabilities": [
+  {
+   "severity": "MAJOR",
+   "rule": "docker:S8541",
+   "file": "backend/Dockerfile",
+   "line": 12,
+   "message": "Omitting \"--only-binary :all:\" can lead to the execution of setup scripts. Make sure it is safe here."
+  },
+  {
+   "severity": "MAJOR",
+   "rule": "docker:S8544",
+   "file": "backend/Dockerfile",
+   "line": 12,
+   "message": "Using dependencies without locking resolved versions is security-sensitive."
+  },
+  {
+   "severity": "MINOR",
+   "rule": "docker:S6471",
+   "file": "backend/Dockerfile",
+   "line": 1,
+   "message": "The \"python\" image runs with \"root\" as the default user. Make sure it is safe here."
+  },
+  {
+   "severity": "CRITICAL",
+   "rule": "docker:S6470",
+   "file": "backend/Dockerfile",
+   "line": 14,
+   "message": "Copying recursively might inadvertently add sensitive data to the container. Make sure it is safe here."
+  }
+ ]
+}

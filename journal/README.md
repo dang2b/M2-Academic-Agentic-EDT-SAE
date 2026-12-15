@@ -1,7 +1,7 @@
 # Journal d'usage de l'IA
 
 Sert à mesurer :
-- les métriques 1 à 4 (interventions humaines, temps réel/estimé, temps de revue/correction, taux de retouche) ;
+- les métriques 1 et 4 (interventions humaines, taux de retouche) et le temps réel par tâche ;
 - la consommation par tâche : tours, tokens, coût ;
 - le coût fixe de l'architecture agentique ;
 - les bugs venant du code généré par rapport au code écrit à la main.
@@ -15,7 +15,7 @@ Le journal tient en deux fichiers, selon l'**auteur** de la tâche, quel que soi
 | `dfs.csv` | membres DFS : Clément, Simon, Thibaut |
 | `ia.csv` | les autres membres |
 
-Les deux ont les mêmes colonnes. Une tâche n'a qu'une ligne, dans un seul fichier. Le journal complet est la réunion des deux : `stats.py` lit les deux, et ne compte qu'une fois une ligne identique présente dans les deux.
+Les deux ont les mêmes colonnes, sauf deux colonnes facultatives que seul `dfs.csv` garde (voir plus bas). Une tâche n'a qu'une ligne, dans un seul fichier. Le journal complet est la réunion des deux : `stats.py` lit les deux, et ne compte qu'une fois une ligne identique présente dans les deux.
 
 ### Colonnes
 
@@ -28,9 +28,7 @@ Les deux ont les mêmes colonnes. Une tâche n'a qu'une ligne, dans un seul fich
 | `tache` | n° de PR (ou d'issue) puis courte description, ex. `#12 routes /auth` |
 | `module` | `auth`, `api`, `bdd`, `algo`, `front`, `ci`… et **`infra-agent`** pour la mise en place de l'architecture agentique (AGENTS.md, skills, sous-agents, hooks) |
 | `outil` | `claude-code`, `copilot`, `chatgpt`, `cursor`… ou `aucun` |
-| `estimation_min` | temps estimé **avant** de commencer |
 | `temps_reel_min` | du début du travail à l'ouverture de la PR ; **inclut** l'écriture des prompts, la revue et les corrections |
-| `temps_revue_min` | relecture du code généré **par vous** (pas par une IA), et corrections qui en découlent, à la main ou par re-prompt |
 | `interventions` | nombre d'interventions humaines (voir définition ci-dessous) |
 | `succes_sans_intervention` | `oui` si `interventions = 0` et que la tâche aboutit à une PR, sinon `non` (tâche abandonnée comprise). Passer à `non` si la PR est refusée ensuite |
 | `sous_agents` | nombre de sous-agents lancés pendant la tâche, `0` si aucun (donné par `tokens.py`) |
@@ -42,12 +40,12 @@ Les deux ont les mêmes colonnes. Une tâche n'a qu'une ligne, dans un seul fich
 | `cout_usd` | coût équivalent au tarif API, en $ (donné par `tokens.py`) |
 | `tokens_sortie_sous_agents` | part de `tokens_sortie` produite par les sous-agents, `0` si aucun (donné par `tokens.py`) |
 | `cout_sous_agents_usd` | part de `cout_usd` due aux sous-agents, `0` si aucun (donné par `tokens.py`) |
-| `commentaire` | ce qui a coincé, sans virgule ou entre guillemets |
+| `commentaire` | ce qui a coincé, sans virgule ou entre guillemets. **Si des sous-agents ont servi, nommer le type de chacun et son rôle** (ex. « sous-agent relecteur : relecture du module avant la PR ») : `tokens.py` compte les sous-agents mais ne dit pas ce qu'ils ont fait |
 
 Exemple :
 
 ```csv
-2026-11-05,daniel,claude-sonnet-5-5,#12 routes /auth (login + refresh),auth,claude-code,60,95,30,3,non,2,claude-haiku-5-5,10,148076,1744442,28482,1.89,6120,0.12,"bcrypt oublié, refresh token mal expiré"
+2026-11-05,daniel,claude-sonnet-5-5,#12 routes /auth (login + refresh),auth,claude-code,95,3,non,2,claude-haiku-5-5,10,148076,1744442,28482,1.89,6120,0.12,"bcrypt oublié, refresh token mal expiré"
 ```
 
 Ajoutez vos lignes **en fin de fichier** pour limiter les conflits git.
@@ -75,7 +73,9 @@ Le script affiche aussi des durées, calculées à partir des horodatages du tra
 - `debut`, `fin`, `duree_min` : du premier au dernier horodatage de la plage. C'est la base de `temps_reel_min`, à compléter avec le temps passé hors de Claude Code (IDE, GitHub, réunions).
 - `duree_agent_min` : temps pendant lequel l'agent travaillait, d'après la durée de chaque tour terminé enregistrée par Claude Code. La différence avec `duree_min`, c'est le temps passé côté humain (lecture, réflexion, prompts).
 
-`temps_revue_min` reste à remplir à la main : la relecture et les corrections faites hors de Claude Code n'apparaissent dans aucun transcript.
+Le temps passé hors de Claude Code (relecture dans l'IDE, GitHub, réunions) n'apparaît dans aucun transcript : à ajouter à la main dans `temps_reel_min`.
+
+Deux colonnes facultatives ne sont plus dans `ia.csv` depuis le 2026-12-15, car elles n'avaient été renseignées sur aucune ligne : `estimation_min` (temps estimé avant la tâche) et `temps_revue_min` (temps de relecture). `dfs.csv` les garde à leur place d'origine (après `outil`, et après `temps_reel_min`) : les membres DFS décident s'ils les utilisent, et `stats.py` les rapporte dès qu'une ligne les renseigne. Le temps réel d'une tâche inclut déjà la relecture et les corrections.
 
 Une case vide n'est pas un zéro : `stats.py` l'exclut des moyennes et affiche `non renseigné` si aucune ligne n'a la valeur.
 
@@ -114,4 +114,13 @@ python journal/stats.py
 
 Les métriques sont aussi regroupées par usage des sous-agents (`avec`, `sans`, `?` si non renseigné) et par `modele_sous_agents`, avec la part des sous-agents dans la sortie et dans le coût (`part_sortie_sous_agents`, `part_cout_sous_agents`).
 
-Les métriques 5 à 8 (défauts, dette, couverture/mutation, complexité/duplication) viendront de la CI, pas de ce journal.
+## 4. Métriques du dépôt et des PR
+
+```bash
+python journal/repo_stats.py               # résumé à l'écran
+python journal/repo_stats.py -o stats.json # et le détail en JSON
+```
+
+Mesurées sans aucune saisie (partie II de `docs/metriques.md`) : fichiers source et lignes par module, tests unitaires et d'intégration (un test qui utilise la base ou l'API est d'intégration), modules Python jamais importés, profondeur d'arborescence ; PR fusionnées et rejetées par semaine (pas encore de sprints), taille des PR, taux de première soumission acceptée (PR fusionnée sans commit poussé après son ouverture). La CI lance ce script à chaque run et range `repo-stats.json` dans l'artefact `reports`. En local, sans `GITHUB_TOKEN`, l'API GitHub limite à 60 requêtes par heure.
+
+La couverture, la complexité, les vulnérabilités, les secrets exposés et la dette technique (SonarQube Cloud) viennent de la CI, pas de ce journal.

@@ -1,4 +1,4 @@
-# Tests, coverage, complexity and SonarQube Cloud on every PR and push to dev/main.
+# Tests, coverage, complexity, security reports and SonarQube Cloud on every PR and push to dev/main.
 name: CI
 
 on:
@@ -47,8 +47,46 @@ jobs:
           if [ -n "$out" ]; then echo "$out"; echo "::error::Functions above complexity 10, split them"; exit 1; fi
           radon cc -a -s -e "tests/*,migrations/*" . | tail -1
 
+      # Security reports, not blocking yet: results are uploaded as artifacts for the metrics.
+      - name: "Bandit: vulnerabilities in our code"
+        continue-on-error: true
+        run: |
+          bandit -r . -x ./tests,./migrations -f json -o bandit.json || true
+          bandit -q -r . -x ./tests,./migrations || true
+
+      - name: "pip-audit: known vulnerabilities in dependencies"
+        continue-on-error: true
+        run: pip-audit -r requirements.txt -r requirements-dev.txt -f json -o pip-audit.json && pip-audit -r requirements.txt -r requirements-dev.txt
+
+      - name: "Gitleaks: secrets committed in the git history"
+        continue-on-error: true
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: "Repository and pull request metrics (journal/repo_stats.py)"
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python ../journal/repo_stats.py -o repo-stats.json
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            backend/coverage.xml
+            backend/bandit.json
+            backend/pip-audit.json
+            backend/repo-stats.json
+          if-no-files-found: ignore
+
       - name: SonarQube Cloud
         if: env.SONAR_TOKEN != ''  # skipped until the SONAR_TOKEN secret is set
-        uses: SonarSource/sonarqube-scan-action@v5
+        # Not blocking: an outage of SonarQube Cloud (HTTP 502 seen on 2026-12-04) must not block a PR
+        # whose tests pass, and no quality threshold has been chosen yet.
+        continue-on-error: true
+        uses: SonarSource/sonarqube-scan-action@v6  # v5 has a known vulnerability
         with:
           projectBaseDir: backend

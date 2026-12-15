@@ -53,6 +53,8 @@ Métriques retenues pour comparer l'approche agentique (groupe 3) et l'approche 
   - **Source** : Perera, Tempero, Tu & Blincoe, 2024 — « A Systematic Mapping Study Exploring Quantification Approaches to Code, Design, and Architecture Technical Debt », *ACM TOSEM*, 33(7).
   - **Lien** : https://dl.acm.org/doi/10.1145/3675393
 
+**Mesure automatique** : `journal/repo_stats.py` (lancé à chaque run de CI, résultat dans l'artefact `reports`) mesure le nombre de lignes de code, les tests unitaires et d'intégration, le nombre de PR fusionnées (par semaine, faute de sprints), la taille des PR, le taux de rejet des PR, le taux de première soumission acceptée, le nombre de fichiers source, les fichiers par module et les fichiers orphelins. La couverture vient de pytest en CI. Les tests qui passent du premier coup restent à mesurer.
+
 ## III) Dette technique
 
 La dette technique fait référence aux coûts futurs de révision ou de maintenance résultant de la priorité donnée à la vitesse et aux raccourcis plutôt qu'à la qualité du code dans le développement de logiciels, la dette s'accumulant au fil du temps et nécessitant des ressources pour être remboursée. La dette s'accumule au fil du temps et nécessite des ressources pour être remboursée. Il est essentiel pour l'équipe de développement d'aborder et de minimiser cette dette dès le début d'un projet afin de maintenir l'efficacité et le succès à long terme.
@@ -80,6 +82,16 @@ Lien vers SonarQube Cloud : https://www.sonarsource.com/products/sonarqube/cloud
 - Robredo Manero et al., « Evaluating Time-Dependent Methods and Seasonal Effects in Code Technical Debt Prediction ». https://oulurepo.oulu.fi/bitstream/handle/10024/58007/nbnfioulu-202508195393.pdf?sequence=1&isAllowed=y#8#14#8
 - « SQALE, the Ultimate Quality Model to Assess Technical Debt ». [sonarsource](https://www.sonarsource.com/blog/sqale-the-ultimate-quality-model-to-assess-technical-debt/#1)
 
+### Relevés
+
+Commande : `python journal/sonar_stats.py -o rapport/donnees/sonarqube-<date>.json` (API publique de SonarQube Cloud, sans token).
+
+| Date | SQALE index | Debt ratio | Note SQALE | Fiabilité | Sécurité | Duplication | Complexité cognitive | Couverture |
+| :--- | ---: | ---: | :---: | :---: | :---: | ---: | ---: | ---: |
+| 2026-12-04 | 0 min | 0,0 % | A | A | D | 0,0 % | 331 | 97,7 % (PR) |
+
+Le 2026-12-04 : la branche principale vue par SonarQube est `main`, analysée avant la CI (analyse automatique, sans couverture) ; la couverture vient des analyses de PR. La note de sécurité D vient de 4 alertes sur `backend/Dockerfile` (image lancée en `root`, copie récursive de tout le dossier, dépendances non verrouillées, installation sans `--only-binary`).
+
 ## IV) Qualitatif social / psychologique
 
 - **Plaisir à la réalisation du projet** : « J'ai pris du plaisir à faire ce projet ».
@@ -101,13 +113,14 @@ Ces métriques sont déjà mesurées par le journal : une ligne par tâche dans 
 
 | Métrique | Source | État |
 | :--- | :--- | :--- |
-| Temps réel par rapport au temps estimé, par tâche (M2) | `journal/ia.csv` | ✅ |
+| Temps réel par tâche (inclut les prompts, la relecture et les corrections) | `ia.csv` | ✅ |
 | Nombre de tâches, réparties par personne et par module | `ia.csv` → `stats.py` | ✅ |
 | Nombre de commits par personne et par origine (généré, retouché, manuel) | git → `stats.py` | ✅ |
 | Interventions humaines par tâche, taux de réussite sans intervention (M1) | `ia.csv` | ✅ |
-| Temps de mise en place, de revue et de correction du code IA (M3) | `ia.csv` | ✅ |
 | Tours, tokens et coût (équivalent API) par tâche | `journal/tokens.py` | ✅ |
 | Coût fixe de l'architecture agentique (module `infra-agent`) | `ia.csv` → `stats.py` | ✅ |
+
+**Métriques abandonnées dans le journal `ia.csv` le 2026-12-15 : temps estimé (M2) et temps de relecture et de correction (M3).** Leurs colonnes (`estimation_min`, `temps_revue_min`) n'ont été renseignées sur aucune ligne (0 sur 37) : elles ont été retirées de `ia.csv` plutôt que de laisser croire qu'elles sont mesurées. `dfs.csv` les garde, facultatives. Le temps réel par tâche reste mesuré et inclut la relecture et les corrections.
 | Taux de retouche : lignes retouchées / lignes générées (M4) | trailers `IA:` | ✅ |
 | Code IA modifié ou supprimé : part des lignes générées qui ne sont plus dans `HEAD` | `git blame` → `stats.py` | ✅ |
 | Bugs par origine, pour 1000 lignes (M5) | trailer `Corrige:` | ✅ |
