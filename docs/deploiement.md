@@ -1,0 +1,73 @@
+# Déploiement continu
+
+L'API de production tourne sur **https://sae.wadd.fr** (documentation interactive : `/docs`, santé : `/health`).
+
+## Chaîne de déploiement
+
+```
+push sur main ─> CI (tests) ─OK─> Deploy : build arm64 ─> GHCR ─> SSH sur le VPS ─> docker compose up --wait ─> curl /health
+```
+
+- `.github/workflows/deploy.yml` démarre quand la CI a réussi sur un **push** vers `main`, c'est-à-dire après la fusion d'une PR `dev` → `main`. Une PR ne déploie jamais, même depuis un fork.
+- L'image est construite pour `linux/arm64` sur un runner ARM natif (le VPS est un Oracle Ampere A1, en `aarch64`), puis poussée sur `ghcr.io/dang2b/m2-academic-agentic-edt-sae-backend` avec deux tags : `sha-<commit>` et `latest`.
+- Sur le VPS, `docker compose pull` puis `up -d --wait` : le job échoue si un healthcheck ne passe pas dans les 180 s, et affiche alors l'état et les logs des conteneurs. Les migrations Alembic s'appliquent au démarrage du backend.
+- Dernière étape : un appel à `https://sae.wadd.fr/health` depuis GitHub, qui vérifie toute la chaîne Cloudflare → Traefik → API → base.
+- Le déploiement apparaît dans l'environnement GitHub `production`.
+
+## Architecture sur le VPS
+
+```
+Navigateur ─HTTPS─> Cloudflare ─HTTPS─> Traefik (:443) ─réseau proxy─> backend :8000 ─réseau internal─> db :5432
+```
+
+- **Traefik** est le reverse proxy commun à toutes les applications du VPS. Il route `sae.wadd.fr` vers le backend d'après les labels de `docker-compose.prod.yml`. Aucun port n'est publié sur l'hôte.
+- **TLS** : certificat d'origine Cloudflare. Traefik refuse toute requête qui ne passe pas par Cloudflare (403), et HTTP est redirigé vers HTTPS.
+- **PostgreSQL** n'est que sur le réseau `internal` : ni Traefik ni les autres applications ne peuvent l'atteindre.
+- **Backend durci** : système de fichiers en lecture seule, aucune capacité Linux, `no-new-privileges`, utilisateur non root (`Dockerfile`).
+- Pas de compte de démo en production : `seed.py` n'est pas lancé.
+
+Fichiers sur le serveur, dans `/mnt/stockage/www/sae/` :
+
+| Fichier | Rôle |
+| :--- | :--- |
+| `docker-compose.prod.yml` | Copié par le workflow à chaque déploiement, ne pas modifier sur place |
+| `.env` (mode 600) | `POSTGRES_USER`, `POSTGRES_PASSWORD` (aléatoire, 64 caractères hexadécimaux), `POSTGRES_DB`. Jamais dans le dépôt |
+| `.docker/` | Identifiants GHCR propres à ce déploiement, supprimés après chaque `pull` |
+
+## Secrets et variables du dépôt
+
+| Nom | Usage |
+| :--- | :--- |
+| `SERVER_IP`, `SERVER_USER`, `SSH_PRIVATE_KEY` | Connexion SSH au VPS |
+| `SSH_KNOWN_HOSTS` | Empreinte du serveur : vérification stricte, pas de confiance au premier contact |
+| `GHCR_USERNAME`, `GHCR_PAT` | Téléchargement de l'image par le serveur (PAT classique, droit `read:packages`) |
+| `DEPLOY_PATH` (variable, facultative) | Dossier de déploiement, `/mnt/stockage/www/sae` par défaut |
+
+L'image est poussée avec le `GITHUB_TOKEN` du workflow, sans secret supplémentaire.
+
+## Opérations courantes
+
+Redéployer la tête de `main` : *Actions → Deploy → Run workflow*.
+
+Revenir à une version précédente : relancer (*Re-run all jobs*) un ancien run de *Deploy* réussi. Il redéploie l'image `sha-<commit>` de ce run. Attention : une migration déjà appliquée n'est pas annulée par ce retour en arrière. Il faut alors lancer `alembic downgrade` à la main.
+
+Sur le serveur, dans `/mnt/stockage/www/sae/` :
+
+```bash
+docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml logs --tail=100 backend
+docker compose -f docker-compose.prod.yml exec db psql -U sae sae
+```
+
+**Ne jamais lancer `docker compose down -v` en production** : `-v` supprime le volume `sae_pgdata`, donc la base.
+
+## Ajouter le front
+
+Quand le front existera : une seconde image construite par le même workflow (`strategy.matrix`), un service `frontend` dans `docker-compose.prod.yml` avec le routeur `` Host(`sae.wadd.fr`) ``, et le routeur du backend restreint à `` Host(`sae.wadd.fr`) && PathPrefix(`/api`) ``, routes de l'API montées sous `/api` ou préfixe retiré par un middleware `stripprefix`. Le front appelle alors des URL relatives (`/api/...`), sans CORS. Les noms de routeurs Traefik sont globaux au VPS : toujours les préfixer par `sae`.
+
+Le guide complet du VPS est dans `/mnt/stockage/projects/vps-proxy/docs/deploying-an-app.md`.
+
+## Reste à faire
+
+- Sauvegardes planifiées de la base (`pg_dump`).
+- Secret JWT dans `.env` quand l'authentification sera en place.

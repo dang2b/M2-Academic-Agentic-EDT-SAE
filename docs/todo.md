@@ -76,17 +76,18 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 - [x] Dans SonarQube Cloud, renommer la branche principale `main` en `dev` (fait le 2026-12-15) (Administration → Branches and Pull Requests) : l'offre gratuite n'analyse que la branche principale et les PR, et le tableau de bord doit suivre `dev` (admin : Daniel).
 - [x] Corriger les 4 alertes de sécurité du `Dockerfile` avant le déploiement : utilisateur non `root`, copie explicite des fichiers utiles, dépendances verrouillées avec hachages (`requirements*.lock`), `--only-binary` (à confirmer par la prochaine analyse Sonar).
 - [x] Quality gate SonarQube : on garde celle par défaut (« Sonar way », nouveau code) pour l'instant, non bloquante (décidé par Daniel le 2026-12-15). À revoir avec le groupe 2 si l'on veut une gate commune, ou avant de la rendre bloquante.
-- [ ] Déploiement (CD sur push `main`) :
+- [ ] Déploiement (CD sur push `main`, #27), détail dans `docs/deploiement.md` :
   - [x] Secrets du dépôt : `GHCR_USERNAME`, `GHCR_PAT`, `SERVER_IP`, `SERVER_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`. Testés le 2026-11-05 par un workflow temporaire (connexion ghcr et SSH en vérification stricte).
-  - [ ] Workflow `.github/workflows/deploy.yml` sur push `main` : build de l'image, push sur ghcr, puis en SSH sur le VPS `docker compose pull && docker compose up -d`.
-  - [ ] Image construite pour `linux/arm64` : le VPS est en `aarch64` (Oracle Ampere A1), alors que les runners GitHub par défaut sont en x86_64. Prendre le runner `ubuntu-24.04-arm` ou `docker buildx --platform linux/arm64`.
-  - [ ] `docker-compose` de production : image ghcr, pas de port Postgres exposé, pas de seed ni de compte de démo, pas de `--reload` ni de code monté. API sur `127.0.0.1:8000` (port libre sur le VPS).
-  - [ ] Préparer le VPS : dossier du projet, `.env` hors GitHub (`POSTGRES_PASSWORD` fort, `CORS_ORIGINS`, plus tard le secret JWT), `docker login ghcr.io` si le package est privé.
-  - [ ] Package ghcr (`ghcr.io/dang2b/...`) public, ou lié au dépôt avec héritage des droits : sinon le `GHCR_PAT` de Thomas ne peut pas le télécharger. À vérifier après le premier push.
-  - [ ] Vhost nginx (déjà installé sur l'hôte) vers `127.0.0.1:8000`, nom de domaine, HTTPS.
+  - [x] Workflow `.github/workflows/deploy.yml` : build, push sur ghcr, puis en SSH `docker compose pull` et `up -d --wait`, puis appel de `/health` en public.
+  - [x] Image construite pour `linux/arm64` sur le runner `ubuntu-24.04-arm` : le VPS est en `aarch64` (Oracle Ampere A1). Verrou des dépendances vérifié en arm64 par un build sur le VPS.
+  - [x] `docker-compose.prod.yml` : image ghcr, Postgres sur un réseau interne sans port publié, pas de seed ni de compte de démo, pas de `--reload` ni de code monté, backend en lecture seule et sans capacités.
+  - [x] VPS préparé le 2026-12-15 : `/mnt/stockage/www/sae/`, `.env` hors GitHub (mode 600, `POSTGRES_PASSWORD` aléatoire). Identifiants ghcr isolés dans le dossier du projet et effacés après chaque `pull`.
+  - [ ] Package ghcr lié au dépôt (label `org.opencontainers.image.source`) : vérifier après le premier déploiement que le `GHCR_PAT` peut le télécharger, sinon le rendre public.
+  - [x] Exposition via le Traefik du VPS (plus de nginx sur l'hôte) : `https://sae.wadd.fr`, certificat Cloudflare, accès direct à l'origine refusé.
   - [x] Protection de `main` et `dev` (ruleset GitHub : PR obligatoire, pas de force push ni de suppression), mise en place le 2026-11-06.
-  - [ ] Tests obligatoires avant le déploiement.
+  - [x] Tests obligatoires avant le déploiement : le workflow ne part qu'après la réussite de la CI sur le push vers `main`.
   - [ ] Sauvegardes de la base (`pg_dump` planifié).
+  - [ ] Secret JWT dans le `.env` du serveur quand l'authentification sera en place.
 - [ ] Tests e2e.
 
 ## Mesure et architecture agentique
