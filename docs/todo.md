@@ -31,7 +31,7 @@ Données :
 - [x] Table des **affectations d'enseignement** `teaching_assignments` (prof, matière, type de séance, groupe, heures, type de salle demandé), avec sa migration et sa ligne de changelog (`proposé`, à valider par Daniel) : entrée principale de la génération.
 - [x] Table des jours fériés et des vacances, `calendar_periods`, avec sa migration (ligne `proposé` du changelog, à valider par Daniel).
 - [ ] Répartition des volumes horaires du semestre en séances à placer, semaine par semaine, jours fériés exclus. Décaler la semaine de départ d'une affectation à l'autre : sinon les arrondis s'additionnent sur les mêmes semaines (+65 % de séances en Lettres sur `data/genere_*.csv`).
-- [x] Données de test réalistes (#44) : maquettes publiques de l'Università di Corsica, et données générées pour toutes les autres tables (`data/genere_*.csv`, `python data/generate.py`). Elles comprennent les affectations, les salles typées et le calendrier 2026-2027. Chargement en base : `python -m load_generated`.
+- [x] Données de test réalistes (#44) : maquettes publiques de l'Università di Corsica, et données générées pour toutes les autres tables (`data/genere_*.csv`, `python data/generate.py`). Elles comprennent les affectations, les salles typées et le calendrier 2026-2027. Chargement en base : `python -m load_generated`. Chargées en production sur sae.wadd.fr le 2026-12-15 (procédure dans `docs/deploiement.md`).
 - [ ] Générateur de jeux de données (petit, moyen, grand), écrits en instances JSON dans `backend/scheduling/instances/` : à tirer de `data/genere_*.csv`.
 - [ ] Passerelle base ↔ modèle : charger la base dans `scheduling/`, réécrire la solution sous forme de séances.
 

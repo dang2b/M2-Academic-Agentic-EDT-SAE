@@ -61,6 +61,31 @@ docker compose -f docker-compose.prod.yml exec db psql -U sae sae
 
 **Ne jamais lancer `docker compose down -v` en production** : `-v` supprime le volume `sae_pgdata`, donc la base.
 
+## Données générées en production
+
+La base de production contient les données générées (`data/genere_*.csv`), chargées le 2026-12-15 : 5 570 comptes, 888 groupes, 207 salles, 9 926 affectations d'enseignement. Les comptes sont fictifs (adresses en `exemple.test`) et ne peuvent pas se connecter (`password_hash` à `!`).
+
+`load_generated.py` ne remplit qu'une base vide : il s'arrête sans rien écrire si une table est déjà remplie. L'image de production ne contient ni le script ni les CSV, il faut donc d'abord copier ceux de `main` sur le serveur, depuis sa machine :
+
+```bash
+git archive origin/main backend/load_generated.py \
+    $(git ls-tree --name-only origin/main data/ | grep '^data/genere_.*\.csv$' | grep -v controle) \
+  | ssh <serveur> 'd=$(mktemp -d /tmp/sae-load.XXXXXX) && tar -xf - -C "$d" && chmod -R a+rX "$d" && echo "$d"'
+```
+
+Puis on lance sur le serveur, dans `/mnt/stockage/www/sae/`, un conteneur ponctuel avec l'image déployée, sur le réseau interne et sans labels Traefik. `DATABASE_URL` passe par l'environnement, jamais par la ligne de commande :
+
+```bash
+d=/tmp/sae-load.XXXXXX   # dossier affiché par la commande précédente
+img=$(docker inspect sae-backend-1 --format '{{.Config.Image}}')
+set -a; . ./.env; set +a
+export DATABASE_URL="postgresql+psycopg://$POSTGRES_USER:$POSTGRES_PASSWORD@db:5432/$POSTGRES_DB"
+docker run --rm --network sae_internal --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+  -e DATABASE_URL -v "$d/data:/data:ro" -v "$d/backend/load_generated.py:/app/load_generated.py:ro" \
+  "$img" python -m load_generated
+rm -rf "$d"
+```
+
 ## Ajouter le front
 
 Quand le front existera : une seconde image construite par le même workflow (`strategy.matrix`), un service `frontend` dans `docker-compose.prod.yml` avec le routeur `` Host(`sae.wadd.fr`) ``, et le routeur du backend restreint à `` Host(`sae.wadd.fr`) && PathPrefix(`/api`) ``, routes de l'API montées sous `/api` ou préfixe retiré par un middleware `stripprefix`. Le front appelle alors des URL relatives (`/api/...`), sans CORS. Les noms de routeurs Traefik sont globaux au VPS : toujours les préfixer par `sae`.
