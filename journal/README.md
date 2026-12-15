@@ -1,7 +1,7 @@
 # Journal d'usage de l'IA
 
 Sert à mesurer :
-- les métriques 1 à 4 (interventions humaines, temps réel/estimé, temps de revue/correction, taux de retouche) ;
+- les métriques 1 et 4 (interventions humaines, taux de retouche) et le temps réel par tâche ;
 - la consommation par tâche : tours, tokens, coût ;
 - le coût fixe de l'architecture agentique ;
 - les bugs venant du code généré par rapport au code écrit à la main.
@@ -28,9 +28,7 @@ Les deux ont les mêmes colonnes. Une tâche n'a qu'une ligne, dans un seul fich
 | `tache` | n° de PR (ou d'issue) puis courte description, ex. `#12 routes /auth` |
 | `module` | `auth`, `api`, `bdd`, `algo`, `front`, `ci`… et **`infra-agent`** pour la mise en place de l'architecture agentique (AGENTS.md, skills, sous-agents, hooks) |
 | `outil` | `claude-code`, `copilot`, `chatgpt`, `cursor`… ou `aucun` |
-| `estimation_min` | temps estimé **avant** de commencer |
 | `temps_reel_min` | du début du travail à l'ouverture de la PR ; **inclut** l'écriture des prompts, la revue et les corrections |
-| `temps_revue_min` | relecture du code généré **par vous** (pas par une IA), et corrections qui en découlent, à la main ou par re-prompt |
 | `interventions` | nombre d'interventions humaines (voir définition ci-dessous) |
 | `succes_sans_intervention` | `oui` si `interventions = 0` et que la tâche aboutit à une PR, sinon `non` (tâche abandonnée comprise). Passer à `non` si la PR est refusée ensuite |
 | `sous_agents` | nombre de sous-agents lancés pendant la tâche, `0` si aucun (donné par `tokens.py`) |
@@ -47,7 +45,7 @@ Les deux ont les mêmes colonnes. Une tâche n'a qu'une ligne, dans un seul fich
 Exemple :
 
 ```csv
-2026-11-05,daniel,claude-sonnet-5-5,#12 routes /auth (login + refresh),auth,claude-code,60,95,30,3,non,2,claude-haiku-5-5,10,148076,1744442,28482,1.89,6120,0.12,"bcrypt oublié, refresh token mal expiré"
+2026-11-05,daniel,claude-sonnet-5-5,#12 routes /auth (login + refresh),auth,claude-code,95,3,non,2,claude-haiku-5-5,10,148076,1744442,28482,1.89,6120,0.12,"bcrypt oublié, refresh token mal expiré"
 ```
 
 Ajoutez vos lignes **en fin de fichier** pour limiter les conflits git.
@@ -75,7 +73,9 @@ Le script affiche aussi des durées, calculées à partir des horodatages du tra
 - `debut`, `fin`, `duree_min` : du premier au dernier horodatage de la plage. C'est la base de `temps_reel_min`, à compléter avec le temps passé hors de Claude Code (IDE, GitHub, réunions).
 - `duree_agent_min` : temps pendant lequel l'agent travaillait, d'après la durée de chaque tour terminé enregistrée par Claude Code. La différence avec `duree_min`, c'est le temps passé côté humain (lecture, réflexion, prompts).
 
-`temps_revue_min` reste à remplir à la main : la relecture et les corrections faites hors de Claude Code n'apparaissent dans aucun transcript.
+Le temps passé hors de Claude Code (relecture dans l'IDE, GitHub, réunions) n'apparaît dans aucun transcript : à ajouter à la main dans `temps_reel_min`.
+
+Les colonnes `estimation_min` (temps estimé avant la tâche) et `temps_revue_min` (temps de relecture) ont été retirées le 2026-12-15 : elles n'avaient été renseignées sur aucune ligne. Le temps réel d'une tâche inclut déjà la relecture et les corrections.
 
 Une case vide n'est pas un zéro : `stats.py` l'exclut des moyennes et affiche `non renseigné` si aucune ligne n'a la valeur.
 

@@ -66,19 +66,13 @@ def subagent_use(row: dict) -> str:
 
 
 def summarize(rows: list[dict]) -> dict:
-    # Le ratio ne compare que les tâches qui ont à la fois une estimation et un temps réel.
-    both = [r for r in rows if filled(r, "estimation_min") and filled(r, "temps_reel_min")]
-    est = sum(values(both, "estimation_min"))
     answers = [(r.get("succes_sans_intervention") or "").strip() for r in rows]
     success = [a == "oui" for a in answers if a in ("oui", "non")]
     return {
         "taches": len(rows),
         "interventions_par_tache": mean(values(rows, "interventions")),
         "taux_succes_sans_intervention": mean(success),
-        "temps_estime_min": total(values(rows, "estimation_min")),
         "temps_reel_min": total(values(rows, "temps_reel_min")),
-        "ratio_reel_estime": sum(values(both, "temps_reel_min")) / est if est else None,
-        "temps_revue_min": total(values(rows, "temps_revue_min")),
         "tours_par_tache": mean(values(rows, "tours")),
         "sous_agents_par_tache": mean(values(rows, "sous_agents")),
         "tokens_entree": total(values(rows, "tokens_entree")),
