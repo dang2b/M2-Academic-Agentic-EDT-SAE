@@ -35,10 +35,12 @@ python journal/tokens.py --since "AAAA-MM-JJ HH:MM"   # tours/tokens/coût d'une
 python journal/stats.py                   # agrégation du journal et des trailers
 python journal/repo_stats.py              # métriques du dépôt et des PR (fichiers, lignes, tests, orphelins, PR)
 python journal/sonar_stats.py             # dette technique depuis SonarQube Cloud (SQALE, duplication, sécurité)
+python -m scheduling.real_data --export   # (depuis backend/) instances réelles real_*.json depuis data/genere_*.csv, non versionnées
+python -m scheduling.benchmark -i real_small real_medium -a greedy@1 annealing@1   # (depuis backend/) toujours passer -i : par défaut tous les JSON sont lus, dont real_large (DSatur : 16 min)
 ```
 
 - Pour ajouter une dépendance Python : l'ajouter dans `backend/requirements.txt` (`requirements-dev.txt` pour un outil de test), régénérer les fichiers verrouillés `requirements.lock` et `requirements-dev.lock` (versions et hachages, que l'image Docker installe avec `--require-hashes --only-binary :all:`), puis `docker compose up --build`. Régénération : `docker run --rm -v "$PWD/backend:/w" -w /w -u "$(id -u):$(id -g)" -e HOME=/tmp python:3.12-slim sh -c "pip install -q --user pip-tools && /tmp/.local/bin/pip-compile -q --generate-hashes --allow-unsafe --strip-extras -o requirements.lock requirements.txt && /tmp/.local/bin/pip-compile -q --generate-hashes --allow-unsafe --strip-extras -o requirements-dev.lock requirements-dev.txt"` (à lancer à la racine).
-- CI GitHub Actions (`.github/workflows/ci.yml`) sur chaque PR et push vers `dev` et `main` : pytest avec couverture sur un PostgreSQL 16, complexité radon (échoue au-delà de 10), rapports de sécurité non bloquants (bandit, pip-audit, gitleaks, en artefacts), puis SonarQube Cloud (SQALE, non bloquant) si le secret `SONAR_TOKEN` existe.
+- CI GitHub Actions (`.github/workflows/ci.yml`) sur chaque PR et push vers `dev` et `main` : pytest avec couverture sur un PostgreSQL 16, complexité radon (échoue au-delà de 10), rapports de sécurité non bloquants (bandit, pip-audit, gitleaks, en artefacts), puis SonarQube Cloud (SQALE, quality gate par défaut « Sonar way », non bloquant) si le secret `SONAR_TOKEN` existe.
 
 ## Stack
 
