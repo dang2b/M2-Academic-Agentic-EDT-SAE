@@ -15,7 +15,7 @@ Le journal tient en deux fichiers, selon l'**auteur** de la tâche, quel que soi
 | `dfs.csv` | membres DFS : Clément, Simon, Thibaut |
 | `ia.csv` | les autres membres |
 
-Les deux ont les mêmes colonnes. Une tâche n'a qu'une ligne, dans un seul fichier. Le journal complet est la réunion des deux : `stats.py` lit les deux, et ne compte qu'une fois une ligne identique présente dans les deux.
+Les deux ont les mêmes colonnes, sauf deux colonnes facultatives que seul `dfs.csv` garde (voir plus bas). Une tâche n'a qu'une ligne, dans un seul fichier. Le journal complet est la réunion des deux : `stats.py` lit les deux, et ne compte qu'une fois une ligne identique présente dans les deux.
 
 ### Colonnes
 
@@ -75,7 +75,7 @@ Le script affiche aussi des durées, calculées à partir des horodatages du tra
 
 Le temps passé hors de Claude Code (relecture dans l'IDE, GitHub, réunions) n'apparaît dans aucun transcript : à ajouter à la main dans `temps_reel_min`.
 
-Les colonnes `estimation_min` (temps estimé avant la tâche) et `temps_revue_min` (temps de relecture) ont été retirées le 2026-12-15 : elles n'avaient été renseignées sur aucune ligne. Le temps réel d'une tâche inclut déjà la relecture et les corrections.
+Deux colonnes facultatives ne sont plus dans `ia.csv` depuis le 2026-12-15, car elles n'avaient été renseignées sur aucune ligne : `estimation_min` (temps estimé avant la tâche) et `temps_revue_min` (temps de relecture). `dfs.csv` les garde à leur place d'origine (après `outil`, et après `temps_reel_min`) : les membres DFS décident s'ils les utilisent, et `stats.py` les rapporte dès qu'une ligne les renseigne. Le temps réel d'une tâche inclut déjà la relecture et les corrections.
 
 Une case vide n'est pas un zéro : `stats.py` l'exclut des moyennes et affiche `non renseigné` si aucune ligne n'a la valeur.
 

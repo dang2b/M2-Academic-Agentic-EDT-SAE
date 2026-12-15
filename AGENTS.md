@@ -15,7 +15,7 @@ Si une nouvelle tâche commence dans la même conversation, faire d'abord la lig
 
 ### Deux fichiers : `journal/ia.csv` et `journal/dfs.csv`
 
-Le fichier dépend de l'**auteur** de la tâche, quel que soit son module : `dfs.csv` pour les membres DFS, `ia.csv` pour les autres. Les deux ont les mêmes colonnes. Une tâche n'a **qu'une ligne, dans un seul fichier**, sans copie dans l'autre ; le journal complet est la réunion des deux, que lit `journal/stats.py`.
+Le fichier dépend de l'**auteur** de la tâche, quel que soit son module : `dfs.csv` pour les membres DFS, `ia.csv` pour les autres. Les deux ont les mêmes colonnes, sauf `dfs.csv` qui garde deux colonnes facultatives (`estimation_min`, `temps_revue_min`) retirées de `ia.csv` : suivre l'en-tête du fichier de l'auteur. Une tâche n'a **qu'une ligne, dans un seul fichier**, sans copie dans l'autre ; le journal complet est la réunion des deux, que lit `journal/stats.py`.
 
 ## Commandes
 
