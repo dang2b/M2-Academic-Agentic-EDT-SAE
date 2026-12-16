@@ -96,3 +96,6 @@ Le guide complet du VPS est dans `/mnt/stockage/projects/vps-proxy/docs/deployin
 
 - Sauvegardes planifiées de la base (`pg_dump`).
 - Secret JWT dans `.env` quand l'authentification sera en place.
+- Vérifier après le premier déploiement que `GHCR_PAT` peut télécharger le package ghcr.
+- Actions GitHub épinglées par tag (`@v4`, `@v3`, `@v6`) et non par SHA : risque mineur de chaîne d'approvisionnement.
+- `FORWARDED_ALLOW_IPS: "*"` : le backend fait confiance aux en-têtes de n'importe quel conteneur du réseau partagé `proxy`. Acceptable si seul Traefik y accède, mais d'autres applications du VPS sont sur ce réseau.
