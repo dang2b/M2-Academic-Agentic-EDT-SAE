@@ -1,6 +1,6 @@
 # Grille de métriques — Groupe 3 (EDT, agentique)
 
-Métriques retenues pour comparer l'approche agentique (groupe 3) et l'approche classique (groupe 2). Chaque métrique indique la source qui la justifie. Les métriques abandonnées, et la raison de leur abandon, sont dans `docs/Mise au propre métriques.docx` (commentaires en rouge). L'ancienne grille est conservée dans `docs/metriques_ancien.md`.
+Métriques retenues pour comparer l'approche agentique (groupe 3) et l'approche classique (groupe 2). Chaque métrique indique la source qui la justifie. Les métriques abandonnées, et la raison de leur abandon, sont dans le document de travail « Mise au propre métriques.docx » (commentaires en rouge), qui n'est pas versionné dans le dépôt. L'ancienne grille est conservée dans `docs/metriques_ancien.md`.
 
 ## I) Mesures communes liées au temps
 
@@ -124,8 +124,8 @@ Ces métriques sont déjà mesurées par le journal : une ligne par tâche dans 
 | Interventions humaines par tâche, taux de réussite sans intervention (M1) | `ia.csv` | ✅ |
 | Tours, tokens et coût (équivalent API) par tâche | `journal/tokens.py` | ✅ |
 | Coût fixe de l'architecture agentique (module `infra-agent`) | `ia.csv` → `stats.py` | ✅ |
-
-**Métriques abandonnées dans le journal `ia.csv` le 2026-12-15 : temps estimé (M2) et temps de relecture et de correction (M3).** Leurs colonnes (`estimation_min`, `temps_revue_min`) n'ont été renseignées sur aucune ligne (0 sur 37) : elles ont été retirées de `ia.csv` plutôt que de laisser croire qu'elles sont mesurées. `dfs.csv` les garde, facultatives. Le temps réel par tâche reste mesuré et inclut la relecture et les corrections.
 | Taux de retouche : lignes retouchées / lignes générées (M4) | trailers `IA:` | ✅ |
 | Code IA modifié ou supprimé : part des lignes générées qui ne sont plus dans `HEAD` | `git blame` → `stats.py` | ✅ |
 | Bugs par origine, pour 1000 lignes (M5) | trailer `Corrige:` | ✅ |
+
+**Métriques abandonnées dans le journal `ia.csv` le 2026-12-15 : temps estimé (M2) et temps de relecture et de correction (M3).** Leurs colonnes (`estimation_min`, `temps_revue_min`) n'ont été renseignées sur aucune ligne (0 sur 37) : elles ont été retirées de `ia.csv` plutôt que de laisser croire qu'elles sont mesurées. `dfs.csv` les garde, facultatives. Le temps réel par tâche reste mesuré et inclut la relecture et les corrections.
