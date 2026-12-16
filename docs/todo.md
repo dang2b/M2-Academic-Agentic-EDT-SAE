@@ -88,6 +88,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
   - [x] Tests obligatoires avant le déploiement : le workflow ne part qu'après la réussite de la CI sur le push vers `main`.
   - [ ] Sauvegardes de la base (`pg_dump` planifié).
   - [ ] Secret JWT dans le `.env` du serveur quand l'authentification sera en place.
+  - [ ] Épingler les actions GitHub par SHA de commit et non par tag (`@v4`, `@v3`, `@v6`) dans `ci.yml` et `deploy.yml` : risque mineur de chaîne d'approvisionnement.
+  - [ ] `FORWARDED_ALLOW_IPS: "*"` (`docker-compose.prod.yml`) : le backend fait confiance aux en-têtes de tout conteneur du réseau partagé `proxy`. Acceptable si seul Traefik le joint, mais d'autres applications du VPS sont sur ce réseau : restreindre à l'IP de Traefik.
 - [ ] Tests e2e.
 
 ## Mesure et architecture agentique
