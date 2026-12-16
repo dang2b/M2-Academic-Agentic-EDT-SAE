@@ -18,7 +18,7 @@ L'équipe n'a pas un outillage homogène : une partie utilise Claude Code, une a
   [Branches et PR], [`feature/*` → `dev` → `main`. Tout passe par une PR relue par un humain.],
   [Trailers de commit], [`IA: genere` / `IA: retouche` / rien : origine de chaque ligne de code, pour mesurer les retouches et les bugs.],
   [Journal `ia.csv` et `dfs.csv`], [Une ligne par tâche : temps, interventions humaines, tokens, coût. Écrite par l'agent en fin de tâche, dans `dfs.csv` pour les membres DFS.],
-  [Tests], [pytest sur le vrai PostgreSQL. CI à venir.],
+  [Tests et CI], [pytest sur le vrai PostgreSQL, lancé par GitHub Actions sur chaque PR avec la couverture, la complexité (radon) et SonarQube Cloud.],
 )
 
 = Daniel : Claude Code
