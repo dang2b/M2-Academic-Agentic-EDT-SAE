@@ -35,6 +35,7 @@ python journal/tokens.py --since "AAAA-MM-JJ HH:MM"   # tours/tokens/coût d'une
 python journal/stats.py                   # agrégation du journal et des trailers
 python journal/repo_stats.py              # métriques du dépôt et des PR (fichiers, lignes, tests, orphelins, PR)
 python journal/sonar_stats.py             # dette technique depuis SonarQube Cloud (SQALE, duplication, sécurité)
+docker compose exec backend python -m generate_timetable --semester 1 --program 106 --week 1   # génère depuis la base ; n'écrit qu'avec --save
 python -m scheduling.real_data --export   # (depuis backend/) instances réelles real_*.json depuis data/genere_*.csv, non versionnées
 python -m scheduling.benchmark -i real_small real_medium -a greedy@1 annealing@1   # (depuis backend/) toujours passer -i : par défaut tous les JSON sont lus, dont real_large (DSatur : 16 min)
 ```
