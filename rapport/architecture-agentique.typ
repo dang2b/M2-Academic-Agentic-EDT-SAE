@@ -177,4 +177,4 @@ La validation se place avant l'écriture du code, pour corriger l'approche quand
 
 #text(fill: luma(100))[À compléter par chaque membre, une sous-section par personne : outil, modèle, contexte, ce qui est délégué à l'IA et ce qui reste manuel.]
 
-#bibliography("refs.bib", title: "Références", style: "ieee")
+#references()

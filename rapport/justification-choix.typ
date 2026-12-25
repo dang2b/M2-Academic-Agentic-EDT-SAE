@@ -61,4 +61,4 @@ Chaque choix indique les alternatives possibles, la raison retenue et sa limite.
   [Rapports en Typst], [Texte versionné dans git comme le code, compilation instantanée, bibliographie gérée.], [Outil peu connu de l'équipe.],
 )
 
-#bibliography("refs.bib", title: "Références", style: "ieee")
+#references()

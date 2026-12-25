@@ -136,7 +136,8 @@ Algorithmes (`backend/scheduling/`, Python pur) :
 
 - [x] État de l'art (#3), justification des choix (#18), modélisation et historique des algorithmes commencés (#24), dans `rapport/`.
 - [x] `rapport/etat-de-l-art.typ` cite `AGENTS.md` (et non plus `CLAUDE.md`).
-- [ ] Rapport principal : il n'y a que 4 documents séparés. Il manque le document qui les assemble, l'introduction, la conclusion et les limites (M2 et M3 abandonnées, une seule semaine benchmarkée, affectations du projet A simulées, pas de sprints). Rendu vers le 2027-01-22, une semaine avant la soutenance.
+- [x] Document qui assemble le rapport : `rapport/rapport.typ` inclut les 4 documents existants et `rapport/parties/*.typ`, une partie par fichier.
+- [ ] Rapport principal : répartir puis rédiger les parties « À écrire » (introduction, application, mesures, comparaison, enjeux, limites, conclusion). Les noms proposés dans les encadrés sont à confirmer avec l'équipe. À couvrir dans les limites : M2 et M3 abandonnées, une seule semaine benchmarkée, affectations du projet A simulées, pas de sprints. Rendu vers le 2027-01-22, une semaine avant la soutenance.
 - [ ] Soutenance du 2027-01-29 : slides et répétition.
 - [ ] Comparaison avec le groupe 2 : quelles métriques communes, et leurs données sont-elles comparables (même format de journal) ? Aucune donnée du groupe 2 récupérée pour l'instant. Points en attente avec lui, à régler en un seul échange : quality gate Sonar, format du journal, questionnaire, métriques communes, schéma commun.
 - [ ] Sujets proposés dans l'issue #5 :
