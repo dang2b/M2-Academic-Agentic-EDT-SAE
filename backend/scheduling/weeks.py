@@ -17,17 +17,16 @@ PHASE = 0.6180339887  # golden ratio: spreads the phase of consecutive assignmen
 DateRange = tuple[date, date]  # both ends included
 
 
-def teaching_weeks(start: date, end: date, breaks: Iterable[DateRange], days: int = 5) -> list[date]:
-    """Mondays of the semester weeks that are not entirely inside one break."""
-    breaks = list(breaks)
-    monday = start - timedelta(days=start.weekday())
-    weeks = []
-    while monday <= end:
-        week = [monday + timedelta(days=i) for i in range(days)]
-        if not all(any(a <= d <= b for a, b in breaks) for d in week):
-            weeks.append(monday)
+def teaching_weeks(semester: DateRange, periods: Iterable[DateRange], days: int = 5) -> list[date]:
+    """Mondays of the weeks with at least one open day: a closed week must not receive hours."""
+    periods = list(periods)
+    monday = semester[0] - timedelta(days=semester[0].weekday())
+    mondays = []
+    while monday <= semester[1]:
+        if len(closed_days(monday, semester, periods, days)) < days:
+            mondays.append(monday)
         monday += timedelta(days=7)
-    return weeks
+    return mondays
 
 
 def closed_days(monday: date, semester: DateRange, periods: Iterable[DateRange], days: int = 5) -> list[int]:

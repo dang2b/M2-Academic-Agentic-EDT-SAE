@@ -5,7 +5,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import Engine, func, select, update
 from sqlalchemy.orm import Session
 
 import generate_timetable
@@ -17,7 +17,7 @@ from models.sessions import (
 )  # fmt: skip
 from models.users import User
 from repositories.timetable import (
-    ExistingSessionsError, Scope, StaleWeekError, TimetableError, list_teaching_weeks, load_week, save_week,
+    PLANNING_LOCK, ExistingSessionsError, IncompleteSolutionError, Scope, StaleWeekError, TimetableError, list_teaching_weeks, load_week, save_week,
 )  # fmt: skip
 from scheduling import real_data
 from scheduling.algorithms import ALGORITHMS
@@ -202,6 +202,7 @@ def test_assignments_changed_while_solving_are_refused(world: World) -> None:
 
 
 def test_class_shared_with_another_program_is_refused(world: World) -> None:
+    world.assign(world.promo, "4.5")  # the other class is for a TD of this promotion
     subject, _ = world.other_program()
     world.book(subject, world.td, datetime(2026, 9, 7, 7, tzinfo=UTC), datetime(2026, 9, 7, 8, tzinfo=UTC))
     with pytest.raises(TimetableError, match="outside"):
@@ -231,6 +232,88 @@ def test_command_writes_only_with_save(world: World, monkeypatch, capsys) -> Non
     assert capsys.readouterr().out.count("1/1 placed") == 6
     with pytest.raises(SystemExit, match="already planned"):
         generate_timetable.main([*command, "--save"])
+
+
+def test_group_of_another_program_is_not_double_booked(world: World) -> None:
+    subject, group = world.other_program()
+    world.assign(group, "4.5")  # a subject of the scope, taught to a group of the other program
+    world.book(subject, group, datetime(2026, 9, 7, 7, tzinfo=UTC), datetime(2026, 9, 7, 8, tzinfo=UTC))
+    with pytest.raises(TimetableError, match="outside"):
+        load_week(world.session, world.scope())
+
+
+def test_a_week_without_open_day_receives_no_hours(world: World) -> None:
+    year = world.semester.academic_year_id
+    world.add(CalendarPeriod(academic_year_id=year, period_type="BREAK", label="Pont",
+                             start_date=date(2026, 9, 14), end_date=date(2026, 9, 17)),
+              CalendarPeriod(academic_year_id=year, period_type="PUBLIC_HOLIDAY", label="Férié",
+                             start_date=date(2026, 9, 18), end_date=date(2026, 9, 18)))  # fmt: skip
+    world.semester.start_date = date(2026, 9, 5)  # a Saturday: the week of 31 August has no open day either
+    world.session.flush()
+    world.assign(world.promo, "18")
+    assert list_teaching_weeks(world.session, world.semester.id) == [date(2026, 9, 7), date(2026, 9, 21)]
+    assert sum(len(load_week(world.session, world.scope(w)).problem.sessions) for w in (0, 1)) == 12
+
+
+def test_no_class_before_the_first_day_of_the_semester(world: World) -> None:
+    world.semester.start_date = date(2026, 9, 9)  # a Wednesday
+    world.assign(world.promo, "13.5")
+    _, solution = world.solved()
+    assert solution.placements and min(p.day for p in solution.placements.values()) == 2
+
+
+def test_winter_time(world: World) -> None:
+    world.semester.start_date, world.semester.end_date = date(2026, 11, 2), date(2026, 11, 6)
+    world.assign(world.promo, "1.5")
+    week, solution = world.solved()
+    [course_id] = save_week(world.session, week, solution)
+    start = world.session.scalar(select(CourseSession.start_time).filter_by(id=course_id))
+    assert start == datetime(2026, 11, 2, 7, 30, tzinfo=UTC)
+
+
+def test_partial_solution_never_replaces_a_week_silently(world: World) -> None:
+    world.assign(world.promo, "4.5")
+    week, solution = world.solved()
+    saved = save_week(world.session, week, solution)
+    with pytest.raises(IncompleteSolutionError):
+        save_week(world.session, week, Solution(), replace=True)
+    assert world.session.scalars(select(CourseSession.id)).all() == saved
+    assert save_week(world.session, week, Solution(), replace=True, allow_partial=True) == []
+
+
+def test_classes_with_an_unknown_status_are_never_deleted(world: World) -> None:
+    world.assign(world.promo, "4.5")
+    week, solution = world.solved()
+    world.book(world.subject, world.promo, datetime(2026, 9, 9, 8, tzinfo=UTC), datetime(2026, 9, 9, 9, tzinfo=UTC),
+               status="DONE")  # fmt: skip
+    with pytest.raises(ExistingSessionsError, match="status"):
+        save_week(world.session, week, solution, replace=True)
+
+
+def test_changes_are_seen_even_if_the_objects_are_already_loaded(world: World) -> None:
+    assignment = world.assign(world.promo, "4.5")
+    week, solution = world.solved()
+    world.session.execute(update(TeachingAssignment).values(planned_hours=27),
+                          execution_options={"synchronize_session": False})  # fmt: skip
+    assert assignment.planned_hours == Decimal("4.5")  # stale on purpose
+    with pytest.raises(StaleWeekError, match="changed"):
+        save_week(world.session, week, solution)
+
+
+def test_writing_takes_the_planning_lock(world: World, engine: Engine) -> None:
+    world.assign(world.promo, "4.5")
+    week, solution = world.solved()
+    with engine.connect() as other:
+        free = select(func.pg_try_advisory_xact_lock(PLANNING_LOCK))
+        assert other.scalar(free) is True
+        other.rollback()
+        save_week(world.session, week, solution)
+        assert other.scalar(free) is False
+
+
+def test_unknown_program(world: World) -> None:
+    with pytest.raises(TimetableError, match="unknown programs"):
+        load_week(world.session, Scope(world.semester.id, 0, frozenset({0})))
 
 
 @pytest.mark.skipif(not (real_data.DATA_DIR / "genere_groups.csv").exists(), reason="no generated data")

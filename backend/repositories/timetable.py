@@ -12,10 +12,10 @@ from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from sqlalchemy import ColumnElement, Row, Select, and_, delete, func, select, text
+from sqlalchemy import CTE, ColumnElement, Row, Select, and_, delete, func, or_, select, text
 from sqlalchemy.orm import Session, aliased
 
-from models.pedagogy import CalendarPeriod, Group, Semester, SessionType, StudentGroup, Subject
+from models.pedagogy import CalendarPeriod, Group, Program, Semester, SessionType, StudentGroup, Subject
 from models.rooms import Room, RoomUnavailability
 from models.sessions import (
     CourseSession,
@@ -30,6 +30,7 @@ from scheduling.evaluation import evaluate
 
 ORDINARY_ROOM = "SALLE"  # no specific type, on the room side as on the request side
 PLANNED, CANCELLED = "PLANNED", "CANCELLED"
+FRESH = {"populate_existing": True}  # the week is read twice in one Session: never trust objects already loaded
 PLANNING_LOCK = 0x45445400  # advisory lock guarding timetable writes, same key as in PR #50
 
 
@@ -39,6 +40,10 @@ class TimetableError(Exception):
 
 class ExistingSessionsError(TimetableError):
     """The scope already has classes this week, and replacing them was not asked for."""
+
+
+class IncompleteSolutionError(TimetableError):
+    """Some classes have no place, and a partial timetable was not asked for."""
 
 
 class StaleWeekError(TimetableError):
@@ -90,14 +95,16 @@ def list_teaching_weeks(session: Session, semester_id: int) -> list[date]:
 
 def load_week(session: Session, scope: Scope) -> Week:
     calendar = _calendar(session, scope)
-    _refuse_shared_groups(session, scope, calendar)
+    _refuse_unknown_programs(session, scope)
     requests = _requests(session, scope, calendar)
+    used_groups = {g for r in requests for g in r.group_ids}
+    _refuse_shared_groups(session, scope, calendar, used_groups)
     teachers = {t for r in requests for t in r.teacher_ids}
     problem = model.Problem(
         week=scope.week_index + 1,
         grid=calendar.grid,
         rooms=_rooms(session),
-        groups=_groups(session, {g for r in requests for g in r.group_ids}),
+        groups=_groups(session, used_groups),
         sessions=requests,
         teacher_unavailabilities=_teacher_unavailabilities(session, scope, calendar, teachers),
         room_unavailabilities=_room_unavailabilities(session, scope, calendar),
@@ -106,13 +113,20 @@ def load_week(session: Session, scope: Scope) -> Week:
     return Week(scope, calendar.monday, problem)
 
 
-def save_week(session: Session, week: Week, solution: model.Solution, replace: bool = False) -> list[int]:
+def check_writable(session: Session, scope: Scope, replace: bool = False) -> None:
+    """Fail before a long run if `save_week` would refuse because of the classes already planned."""
+    _replaceable(session, scope, replace)
+
+
+def save_week(
+    session: Session, week: Week, solution: model.Solution, replace: bool = False, allow_partial: bool = False
+) -> list[int]:
     """Write the placed classes and return their ids; the caller commits.
 
     The week is loaded again under a lock and the solution checked against it: a solver may run for
     minutes, long enough for a room or a teacher to be taken in the meantime. With `replace`, the
     PLANNED classes of the scope in that week are deleted first, with the personal notes and the
-    notifications attached to them (cancelled ones are kept).
+    notifications attached to them (cancelled ones are kept). A solution with unplaced classes needs `allow_partial`.
     """
     session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": PLANNING_LOCK})
     fresh = load_week(session, week.scope)
@@ -121,21 +135,25 @@ def save_week(session: Session, week: Week, solution: model.Solution, replace: b
     broken = +evaluate(fresh.problem, solution).hard
     if broken:
         raise StaleWeekError(f"the solution breaks hard constraints: {dict(broken)}")
-    _clear_scope(session, week, replace)
+    unplaced = solution.unplaced(fresh.problem)
+    if unplaced and not allow_partial:
+        raise IncompleteSolutionError(f"{len(unplaced)} classes have no place")
+    old = _replaceable(session, week.scope, replace)
+    session.execute(delete(CourseSession).where(CourseSession.id.in_(old)))
     return _insert(session, fresh, solution)
 
 
 def _semester(session: Session, semester_id: int) -> tuple[Semester, list[CalendarPeriod]]:
-    semester = session.get(Semester, semester_id)
+    semester = session.get(Semester, semester_id, populate_existing=True)
     if semester is None:
         raise TimetableError(f"unknown semester {semester_id}")
     periods = select(CalendarPeriod).where(CalendarPeriod.academic_year_id == semester.academic_year_id)
-    return semester, list(session.scalars(periods))
+    return semester, list(session.scalars(periods, execution_options=FRESH))
 
 
 def _mondays(semester: Semester, periods: list[CalendarPeriod]) -> list[date]:
-    breaks = [(p.start_date, p.end_date) for p in periods if p.period_type == "BREAK"]
-    return weeks.teaching_weeks(semester.start_date, semester.end_date, breaks)
+    ranges = [(p.start_date, p.end_date) for p in periods]
+    return weeks.teaching_weeks((semester.start_date, semester.end_date), ranges)
 
 
 def _calendar(session: Session, scope: Scope) -> _Calendar:
@@ -149,25 +167,45 @@ def _calendar(session: Session, scope: Scope) -> _Calendar:
     return _Calendar(mondays, monday, closed, grid)
 
 
+def _refuse_unknown_programs(session: Session, scope: Scope) -> None:
+    wanted = scope.program_ids or frozenset()
+    unknown = wanted - set(session.scalars(select(Program.id).where(Program.id.in_(wanted))))
+    if unknown:
+        raise TimetableError(f"unknown programs {sorted(unknown)}")
+
+
 def _planned_in_week(calendar: _Calendar) -> ColumnElement[bool]:
     return and_(CourseSession.status != CANCELLED, calendar.in_week(CourseSession.start_time, CourseSession.end_time))
 
 
-def _refuse_shared_groups(session: Session, scope: Scope, calendar: _Calendar) -> None:
-    if scope.program_ids is None:
-        groups = select(Group.id)
-    else:
-        groups = select(Group.id).where(Group.program_id.in_(scope.program_ids))
+def _refuse_shared_groups(session: Session, scope: Scope, calendar: _Calendar, used: Collection[int]) -> None:
+    """A class outside the scope for one of these groups, an ancestor or a descendant cannot be modelled."""
     statement = (
         select(CourseSession.id).distinct()
         .join(SessionGroup, SessionGroup.session_id == CourseSession.id)
-        .where(_planned_in_week(calendar), SessionGroup.group_id.in_(groups),
-               CourseSession.subject_id.not_in(scope.subjects()))
+        .where(_planned_in_week(calendar), CourseSession.subject_id.not_in(scope.subjects()),
+               or_(SessionGroup.group_id.in_(select(_ancestors(used).c.id)),
+                   SessionGroup.group_id.in_(select(_descendants(used).c.id))))
         .order_by(CourseSession.id)
     )  # fmt: skip
     shared = session.scalars(statement).all()
     if shared:
         raise TimetableError(f"groups of the scope have classes planned outside it: sessions {list(shared)}")
+
+
+def _ancestors(group_ids: Collection[int]) -> CTE:
+    """The given groups and everything above them."""
+    tree = select(Group.id, Group.parent_group_id).where(Group.id.in_(group_ids)).cte("ancestors", recursive=True)
+    parent = aliased(Group)
+    return tree.union(select(parent.id, parent.parent_group_id).join(tree, parent.id == tree.c.parent_group_id))
+
+
+def _descendants(group_ids: Collection[int]) -> CTE:
+    """(root, id): each given group with itself and everything below it."""
+    roots = select(Group.id.label("root"), Group.id.label("id")).where(Group.id.in_(group_ids))
+    tree = roots.cte("descendants", recursive=True)
+    child = aliased(Group)
+    return tree.union(select(tree.c.root, child.id).join(child, child.parent_group_id == tree.c.id))
 
 
 def _requests(session: Session, scope: Scope, calendar: _Calendar) -> tuple[model.SessionRequest, ...]:
@@ -179,7 +217,7 @@ def _requests(session: Session, scope: Scope, calendar: _Calendar) -> tuple[mode
         .order_by(TeachingAssignment.id)
     )
     requests: list[model.SessionRequest] = []
-    for assignment, type_code, title in session.execute(statement):
+    for assignment, type_code, title in session.execute(statement, execution_options=FRESH):
         hours = float(assignment.planned_hours)
         count = weeks.sessions_in_week(hours, scope.week_index, len(calendar.mondays), assignment.id)
         for _ in range(count):
@@ -197,26 +235,21 @@ def _specific_type(room_type: str | None) -> str | None:
 
 
 def _rooms(session: Session) -> tuple[model.Room, ...]:
-    rooms = session.scalars(select(Room).order_by(Room.id))
+    rooms = session.scalars(select(Room).order_by(Room.id), execution_options=FRESH)
     return tuple(model.Room(r.id, r.capacity, _specific_type(r.room_type), r.name) for r in rooms)
 
 
 def _groups(session: Session, used: Collection[int]) -> tuple[model.Group, ...]:
     """The given groups and their ancestors, each with its number of enrolled students."""
-    tree = select(Group.id, Group.parent_group_id).where(Group.id.in_(used)).cte("tree", recursive=True)
-    parent = aliased(Group)
-    tree = tree.union(select(parent.id, parent.parent_group_id).join(tree, parent.id == tree.c.parent_group_id))
-    groups = session.scalars(select(Group).where(Group.id.in_(select(tree.c.id))).order_by(Group.id)).all()
+    statement = select(Group).where(Group.id.in_(select(_ancestors(used).c.id))).order_by(Group.id)
+    groups = session.scalars(statement, execution_options=FRESH).all()
     sizes = _sizes(session, [g.id for g in groups])
     return tuple(model.Group(g.id, sizes.get(g.id, 0), g.parent_group_id, g.name) for g in groups)
 
 
 def _sizes(session: Session, group_ids: Collection[int]) -> dict[int, int]:
     """Distinct students per group, those enrolled only in one of its subgroups included."""
-    roots = select(Group.id.label("root"), Group.id.label("id")).where(Group.id.in_(group_ids))
-    tree = roots.cte("subtree", recursive=True)
-    child = aliased(Group)
-    tree = tree.union(select(tree.c.root, child.id).join(child, child.parent_group_id == tree.c.id))
+    tree = _descendants(group_ids)
     statement = (
         select(tree.c.root, func.count(StudentGroup.user_id.distinct()))
         .join(StudentGroup, StudentGroup.group_id == tree.c.id)
@@ -276,22 +309,20 @@ def _preferences(session: Session, teachers: Collection[int]) -> tuple[model.Pre
     return tuple(
         model.Preference(p.teacher_id, p.day_of_week - 1 if p.day_of_week else None, p.time_slot or None,
                          p.priority or 1)
-        for p in session.scalars(statement)
+        for p in session.scalars(statement, execution_options=FRESH)
     )  # fmt: skip
 
 
-def _clear_scope(session: Session, week: Week, replace: bool) -> None:
-    calendar = _calendar(session, week.scope)
-    in_scope = and_(_planned_in_week(calendar), CourseSession.subject_id.in_(week.scope.subjects()))
+def _replaceable(session: Session, scope: Scope, replace: bool) -> list[int]:
+    """Ids of the scope's classes in that week, all of which may be deleted; raises otherwise."""
+    in_scope = and_(_planned_in_week(_calendar(session, scope)), CourseSession.subject_id.in_(scope.subjects()))
     existing = session.execute(select(CourseSession.id, CourseSession.status).where(in_scope)).all()
-    if not existing:
-        return
-    if not replace:
+    if existing and not replace:
         raise ExistingSessionsError(f"{len(existing)} classes already planned for this scope and week")
     kept = [row.id for row in existing if row.status != PLANNED]
     if kept:  # neither PLANNED nor CANCELLED: a status this module does not know, never deleted
         raise ExistingSessionsError(f"classes with another status than {PLANNED}: sessions {kept}")
-    session.execute(delete(CourseSession).where(CourseSession.id.in_([row.id for row in existing])))
+    return [row.id for row in existing]
 
 
 def _insert(session: Session, week: Week, solution: model.Solution) -> list[int]:

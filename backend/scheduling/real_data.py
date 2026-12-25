@@ -11,7 +11,7 @@ Hypotheses (the real timetable of a semester does not exist, so a week has to be
   makes the problem slightly easier than a timetable that reserves them;
 - semester 1 only (the first row of semesters.csv); public holidays are not turned into unavailabilities,
   so the reference week must be a holiday-free one (week 7 is);
-- a teaching week is a Monday-Friday week not fully covered by a BREAK period;
+- a teaching week is a Monday-Friday week with at least one day open (no holiday, no break);
 - teacher and room unavailabilities are the dated ones of the chosen week, clipped to the grid;
 - a teacher preference "day, MORNING/AFTERNOON" weighs its `priority` (1 to 3, the meaning of
   the direction is not documented: higher is read as more important).
@@ -57,11 +57,10 @@ def _read(name: str, data_dir: Path) -> list[dict]:
 
 
 def teaching_weeks(semester: dict, periods: list[dict]) -> list[date]:
-    """Mondays of the semester weeks that are not entirely inside a BREAK period."""
-    breaks = [(date.fromisoformat(p["start_date"]), date.fromisoformat(p["end_date"])) for p in periods
-              if p["period_type"] == "BREAK"]  # fmt: skip
-    return weeks.teaching_weeks(date.fromisoformat(semester["start_date"]), date.fromisoformat(semester["end_date"]),
-                                breaks)  # fmt: skip
+    """Mondays of the semester weeks with at least one day without holiday or break."""
+    ranges = [(date.fromisoformat(p["start_date"]), date.fromisoformat(p["end_date"])) for p in periods]
+    return weeks.teaching_weeks((date.fromisoformat(semester["start_date"]), date.fromisoformat(semester["end_date"])),
+                                ranges)  # fmt: skip
 
 
 def _clip(start: str, end: str, monday: date, grid: TimeGrid) -> list[tuple[int, int, int]]:

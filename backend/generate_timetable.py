@@ -11,7 +11,7 @@ import random
 import time
 
 from db import SessionLocal
-from repositories.timetable import Scope, TimetableError, list_teaching_weeks, load_week, save_week
+from repositories.timetable import Scope, TimetableError, check_writable, list_teaching_weeks, load_week, save_week
 from scheduling.algorithms import ALGORITHMS
 from scheduling.evaluation import evaluate
 
@@ -26,19 +26,22 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--time-limit", type=float, help="seconds per week, for algorithms that use it")
     parser.add_argument("--save", action="store_true", help="write the classes in the database")
     parser.add_argument("--replace", action="store_true", help="with --save, delete the scope's planned classes first")
+    parser.add_argument("--allow-partial", action="store_true", help="with --save, accept classes left without a place")
     return parser.parse_args(argv)
 
 
 def generate_week(args: argparse.Namespace, scope: Scope) -> str:
     with SessionLocal() as session:
         week = load_week(session, scope)
+        if args.save:
+            check_writable(session, scope, args.replace)
         session.rollback()  # do not keep a transaction open while the algorithm runs
         started = time.perf_counter()
         solution = ALGORITHMS[args.algorithm].solve(week.problem, random.Random(args.seed), args.time_limit)
         elapsed = time.perf_counter() - started
         result = evaluate(week.problem, solution)
         if args.save:
-            save_week(session, week, solution, replace=args.replace)
+            save_week(session, week, solution, replace=args.replace, allow_partial=args.allow_partial)
             session.commit()
     return (
         f"week {scope.week_index + 1:>2} ({week.monday}): {len(solution.placements)}/{len(week.problem.sessions)} placed, "
