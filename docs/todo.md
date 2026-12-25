@@ -35,15 +35,17 @@ Décisions prises (détail dans `rapport/algorithme.typ`) : du lundi au vendredi
 Données :
 - [x] Table des **affectations d'enseignement** `teaching_assignments` (prof, matière, type de séance, groupe, heures, type de salle demandé), avec sa migration et sa ligne de changelog (`proposé`, à valider par Daniel) : entrée principale de la génération.
 - [x] Table des jours fériés et des vacances, `calendar_periods`, avec sa migration (ligne `proposé` du changelog, à valider par Daniel).
-- [ ] Répartition des volumes horaires du semestre en séances à placer, semaine par semaine, jours fériés exclus. Décaler la semaine de départ d'une affectation à l'autre : sinon les arrondis s'additionnent sur les mêmes semaines (+65 % de séances en Lettres sur `data/genere_*.csv`).
+- [x] Répartition des volumes horaires du semestre en séances à placer, semaine par semaine, jours fériés exclus (`scheduling/weeks.py`). Décaler la semaine de départ d'une affectation à l'autre : sinon les arrondis s'additionnent sur les mêmes semaines (+65 % de séances en Lettres sur `data/genere_*.csv`).
 - [x] Données de test réalistes (#44) : maquettes publiques de l'Università di Corsica, et données générées pour toutes les autres tables (`data/genere_*.csv`, `python data/generate.py`). Elles comprennent les affectations, les salles typées et le calendrier 2026-2027. Chargement en base : `python -m load_generated`. Chargées en production sur sae.wadd.fr le 2026-12-15 (procédure dans `docs/deploiement.md`).
 - [ ] Générateur de jeux de données (petit, moyen, grand), écrits en instances JSON dans `backend/scheduling/instances/` : à tirer de `data/genere_*.csv`.
-- [ ] Passerelle base ↔ modèle : charger la base dans `scheduling/`, réécrire la solution sous forme de séances (`sessions`, `session_teachers`, `session_groups`, en une transaction).
+- [x] Passerelle base ↔ modèle (`repositories/timetable.py`) : `load_week` charge une semaine, `save_week` la revérifie sous verrou puis écrit les séances en une transaction. Utilisable sans l'API : `python -m generate_timetable`.
+- [ ] Limites de la passerelle : préférences liées à une matière ignorées ; une séance d'une autre filière qui partage un groupe est refusée ; `--replace` supprime aussi les séances corrigées à la main, avec les notes personnelles et les notifications liées.
+- [ ] Après la fusion de la PR #50 : une seule définition du verrou `PLANNING_LOCK` (`repositories/sessions.py` et `repositories/timetable.py`).
 - [ ] Brancher la génération sur `POST /schedules/generate` (PR #50) : le contrat existe et répond 501. Entrée : `semester_id`, `algorithm`, `program_id`, dates, `dry_run`, `params`. Sortie : séances proposées, `score`, `execution_time_ms`, métriques. Écarts à régler avec Clément :
   - noms des algorithmes : `greedy`, `dsatur`, `simulated_annealing` dans le contrat, contre `greedy@1`, `dsatur@1`, `annealing@1`, et `genetic@1` absent ;
   - `preference_satisfaction_rate` n'existe pas dans notre évaluateur, qui calcule des points de pénalité.
 - [ ] Contraintes dures codées deux fois : `services/conflicts.py` (PR #50, en base, avant chaque écriture) et `scheduling/evaluation.py` (en mémoire). Choisir une source de vérité ou ajouter un test croisé (exemple : un CM de promo qui bloque ses TD et TP). `evaluation.py` pourrait aussi servir à valider une correction manuelle.
-- [ ] Jours fériés et vacances (`calendar_periods`) : ni les séances ni `GET /sessions/{id}/available-slots` de la PR #50 n'en tiennent compte.
+- [ ] Jours fériés et vacances (`calendar_periods`) : la génération en tient compte, mais ni les séances ni `GET /sessions/{id}/available-slots` de la PR #50.
 - [ ] Fermer l'issue #35 (génération de données) : réglée par la PR #44.
 
 Algorithmes (`backend/scheduling/`, Python pur) :
