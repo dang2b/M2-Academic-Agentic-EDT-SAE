@@ -22,12 +22,11 @@ Usage, from backend/:
 """
 import argparse
 import csv
-import math
 from collections import defaultdict
-from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
+from datetime import date, datetime
 from pathlib import Path
 
+from scheduling import weeks
 from scheduling.io import INSTANCES_DIR, save_instance
 from scheduling.model import (
     Group,
@@ -39,12 +38,10 @@ from scheduling.model import (
     TimeGrid,
     Unavailability,
 )
+from scheduling.weeks import session_duration, sessions_in_week
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
-SESSION_MIN = 90
-SHORT_SESSION_MIN = 60
 REFERENCE_WEEK = 7  # 0-based index among the teaching weeks of the first semester
-PHASE = 0.6180339887  # golden ratio: spreads the phase of consecutive assignment ids
 
 # Named scopes: (label, filter on programs). "small" is one promotion family, "large" is everything.
 SCOPES = {
@@ -61,48 +58,14 @@ def _read(name: str, data_dir: Path) -> list[dict]:
 
 def teaching_weeks(semester: dict, periods: list[dict]) -> list[date]:
     """Mondays of the semester weeks that are not entirely inside a BREAK period."""
-    monday = date.fromisoformat(semester["start_date"])
-    monday -= timedelta(days=monday.weekday())
-    end = date.fromisoformat(semester["end_date"])
     breaks = [(date.fromisoformat(p["start_date"]), date.fromisoformat(p["end_date"])) for p in periods
               if p["period_type"] == "BREAK"]  # fmt: skip
-    weeks = []
-    while monday <= end:
-        days = [monday + timedelta(days=i) for i in range(5)]
-        if not all(any(a <= d <= b for a, b in breaks) for d in days):
-            weeks.append(monday)
-        monday += timedelta(days=7)
-    return weeks
-
-
-def sessions_in_week(hours: float, week_index: int, n_weeks: int, assignment_id: int) -> int:
-    """Number of sessions of an assignment in a week, exact over the semester (cumulative rounding)."""
-    total = max(1, round(hours / (SESSION_MIN / 60)))
-    phase = (assignment_id * PHASE) % 1
-    return math.floor((week_index + 1) * total / n_weeks + phase) - math.floor(week_index * total / n_weeks + phase)
-
-
-def _local(value: str) -> datetime:
-    """Wall-clock time in Paris, naive: the grid is in local time whatever offset the CSV carries."""
-    moment = datetime.fromisoformat(value)
-    return moment.astimezone(ZoneInfo("Europe/Paris")).replace(tzinfo=None) if moment.tzinfo else moment
+    return weeks.teaching_weeks(date.fromisoformat(semester["start_date"]), date.fromisoformat(semester["end_date"]),
+                                breaks)  # fmt: skip
 
 
 def _clip(start: str, end: str, monday: date, grid: TimeGrid) -> list[tuple[int, int, int]]:
-    """(day, start_min, end_min) pieces of an interval that fall in the week, within the grid hours."""
-    first, last = _local(start), _local(end)
-    first_min, last_min = grid.blocks[0][0], grid.blocks[-1][1]
-    pieces = []
-    for day in range(grid.days):
-        d = monday + timedelta(days=day)
-        lo = max(first, datetime.combine(d, datetime.min.time()))
-        hi = min(last, datetime.combine(d, datetime.max.time()))
-        if lo >= hi:
-            continue
-        s, e = max(lo.hour * 60 + lo.minute, first_min), min(hi.hour * 60 + hi.minute, last_min)
-        if s < e:
-            pieces.append((day, s, e))
-    return pieces
+    return weeks.clip_to_week(datetime.fromisoformat(start), datetime.fromisoformat(end), monday, grid)
 
 
 def _scope_groups(data_dir: Path, scope: dict) -> set[int]:
@@ -118,7 +81,7 @@ def _scope_groups(data_dir: Path, scope: dict) -> set[int]:
 
 def _assignment_sessions(a: dict, week_index: int, n_weeks: int, first_id: int) -> list[SessionRequest]:
     hours = float(a["planned_hours"])
-    duration = SESSION_MIN if hours >= SESSION_MIN / 60 else SHORT_SESSION_MIN
+    duration = session_duration(hours)
     count = sessions_in_week(hours, week_index, n_weeks, int(a["id"]))
     return [
         SessionRequest(
@@ -152,12 +115,12 @@ def _build_rooms(data_dir: Path) -> tuple[Room, ...]:
 
 def build_problem(scope: dict, week_index: int = REFERENCE_WEEK, data_dir: Path = DATA_DIR) -> Problem:
     semester = _read("semesters", data_dir)[0]
-    weeks = teaching_weeks(semester, _read("calendar_periods", data_dir))
-    monday = weeks[week_index]
+    mondays = teaching_weeks(semester, _read("calendar_periods", data_dir))
+    monday = mondays[week_index]
     grid = TimeGrid()
     all_groups = {int(g["id"]): g for g in _read("groups", data_dir)}
     in_scope = _scope_groups(data_dir, scope) if scope else set(all_groups)
-    sessions, used_groups = _build_sessions(in_scope, semester, week_index, len(weeks), data_dir)
+    sessions, used_groups = _build_sessions(in_scope, semester, week_index, len(mondays), data_dir)
     teachers = {t for s in sessions for t in s.teacher_ids}
     rooms = _build_rooms(data_dir)
     return Problem(
