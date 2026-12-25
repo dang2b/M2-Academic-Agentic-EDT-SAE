@@ -31,6 +31,7 @@ docker compose exec backend pytest        # tests, sur une base <db>_test recré
 docker compose exec backend alembic revision --autogenerate -m "<message>"   # nouvelle migration, à relire
 docker compose down -v                    # SUPPRIME les données ; la base est recréée par les migrations au prochain up
 typst compile rapport/<fichier>.typ       # documents pour l'enseignant
+typst compile rapport/rapport.typ         # rapport principal : assemble les documents et rapport/parties/*.typ
 python journal/tokens.py --since "AAAA-MM-JJ HH:MM"   # tours/tokens/coût d'une tâche
 python journal/stats.py                   # agrégation du journal et des trailers
 python journal/repo_stats.py              # métriques du dépôt et des PR (fichiers, lignes, tests, orphelins, PR)

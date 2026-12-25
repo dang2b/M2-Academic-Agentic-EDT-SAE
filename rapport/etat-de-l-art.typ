@@ -55,4 +55,4 @@ Recommandation de la littérature : *commencer simple* et n'ajouter des agents q
 - *L'algorithme reste à nous* : nous concevons et justifions la génération d'emploi du temps (glouton, coloration de graphe, recuit simulé) ; l'agent aide à l'implémenter.
 
 #pagebreak()
-#bibliography("refs.bib", title: "Références", style: "ieee")
+#references()
